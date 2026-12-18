@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AppPublis</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 14px; }
+    header { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+    h1 { margin: 0; font-size: 1.2rem; flex: 1; }
+    input, textarea, select, button { border-radius: 10px; border: 1px solid #334155; font-size: 0.95rem; }
+    input, textarea, select { background: #1e293b; color: #f8fafc; padding: 10px; width: 100%; }
+    button { background: #2563eb; color: #fff; border: none; padding: 10px 14px; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #334155; }
+    button.success { background: #16a34a; }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .panel { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .badge { font-size: 0.75rem; padding: 3px 8px; border-radius: 999px; background: #0f172a; color: #94a3b8; }
+    .badge.ok { color: #4ade80; border: 1px solid #166534; }
+    .copy-box { background: #0f172a; padding: 8px 10px; border-radius: 8px; font-size: 0.85rem; white-space: pre-wrap; max-height: 110px; overflow: auto; }
+    .media-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .media-item { position: relative; border-radius: 8px; overflow: hidden; border: 2px solid transparent; background: #0f172a; aspect-ratio: 1 / 1; }
+    .media-item.selected { border-color: #38bdf8; }
+    .media-item img, .media-item video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .media-item input[type="checkbox"] { position: absolute; top: 6px; left: 6px; width: 20px; height: 20px; }
+    .tag { position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.75); font-size: 0.65rem; padding: 2px 5px; border-radius: 5px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .actions button { flex: 1; min-width: 120px; }
+    .status { font-size: 0.85rem; color: #38bdf8; min-height: 20px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .row > * { flex: 1; min-width: 140px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AppPublis</h1>
+    <input id="buscador" type="search" placeholder="Buscar empresa..." style="max-width: 240px;" />
+    <button class="secondary" id="btnToggleForm">+ Nueva empresa</button>
+  </header>
+
+  <section class="panel" id="formPanel" style="display:none;">
+    <h3 style="margin-top:0;">Cargar empresa</h3>
+    <input id="empNombre" placeholder="Nombre de la empresa" />
+    <div class="row">
+      <textarea id="empCopy" rows="4" placeholder="Pegá acá el copy de WhatsApp..."></textarea>
+    </div>
+    <div class="row">
+      <select id="empEtiqueta">
+        <option value="feed">Etiqueta: Feed</option>
+        <option value="historia">Etiqueta: Historia</option>
+      </select>
+      <input id="empArchivos" type="file" accept="image/*,video/*" multiple />
+    </div>
+    <div class="row">
+      <button class="success" id="btnGuardarEmp">Guardar empresa</button>
+    </div>
+  </section>
+
+  <div class="status" id="estadoGlobal"></div>
+  <div class="grid" id="listaEmpresas"></div>
+
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    const SUPABASE_URL = 'https://xffqanhpoegizuimxae.supabase.co';
+    const SUPABASE_KEY = 'PEGA_AQUI_TU_PUBLISHABLE_KEY'; // sb_publishable_...
+    const BUCKET = 'publicidades';
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+    const seleccion = new Map(); // empresaId -> Set(archivoId)
+    let empresasCache = [];
+
+    const $ = (id) => document.getElementById(id);
+    const setStatus = (msg) => { $('estadoGlobal').textContent = msg; };
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    $('btnToggleForm').onclick = () => {
+      const p = $('formPanel');
+      p.style.display = p.style.display === 'none' ? 'block' : 'none';
+    };
+
+    $('buscador').oninput = () => render();
+
+    $('btnGuardarEmp').onclick = async () => {
+      const nombre = $('empNombre').value.trim();
+      const copy = $('empCopy').value;
+      const etiqueta = $('empEtiqueta').value;
+      const files = Array.from($('empArchivos').files || []);
+      if (!nombre) return alert('Poné el nombre de la empresa.');
+
+      $('btnGuardarEmp').disabled = true;
+      setStatus('Guardando empresa...');
+      try {
+        const { data: emp, error } = await supabase
+          .from('empresas')
+          .insert({ nombre, copy })
+          .select()
+          .single();
+        if (error) throw error;
+
+        for (const file of files) {
+          const ext = file.name.split('.').pop() || 'bin';
+          const path = `${emp.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+          const { error: upErr } = await supabase.storage.from(BUCKET).upload(path, file);
+          if (upErr) throw upErr;
+
+          const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(path);
+          const tipo = file.type.startsWith('video/') ? 'video' : 'imagen';
+          const { error: arcErr } = await supabase.from('archivos').insert({
+            empresa_id: emp.id,
+            url: pub.publicUrl,
+            tipo,
+            etiqueta
+          });
+          if (arcErr) throw arcErr;
+        }
+
+        $('empNombre').value = '';
+        $('empCopy').value = '';
+        $('empArchivos').value = '';
+        $('formPanel').style.display = 'none';
+        setStatus('Empresa guardada.');
+        await cargarDatos();
+      } catch (e) {
+        alert('Error: ' + e.message);
+        setStatus('');
+      } finally {
+        $('btnGuardarEmp').disabled = false;
+      }
+    };
+
+    async function cargarDatos() {
+      setStatus('Cargando empresas...');
+      const [{ data: emps, error: e1 }, { data: archs, error: e2 }] = await Promise.all([
+        supabase.from('empresas').select('*').order('ultima_vez_compartida', { ascending: true, nullsFirst: true }),
+        supabase.from('archivos').select('*').order('created_at', { ascending: true })
+      ]);
+      if (e1 || e2) {
+        setStatus('Error cargando datos (revisá SQL y RLS en Supabase).');
+        return;
+      }
+      const porEmp = new Map();
+      for (const a of archs || []) {
+        if (!porEmp.has(a.empresa_id)) porEmp.set(a.empresa_id, []);
+        porEmp.get(a.empresa_id).push(a);
+      }
+      empresasCache = (emps || []).map((e) => ({ ...e, archivos: porEmp.get(e.id) || [] }));
+      setStatus(`${empresasCache.length} empresas cargadas.`);
+      render();
+    }
+
+    function esDeHoy(iso) {
+      if (!iso) return false;
+      const d = new Date(iso);
+      const now = new Date();
+      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+    }
+
+    function render() {
+      const q = $('buscador').value.trim().toLowerCase();
+      const lista = empresasCache.filter((e) => e.nombre.toLowerCase().includes(q));
+      const cont = $('listaEmpresas');
+      cont.innerHTML = '';
+
+      for (const emp of lista) {
+        if (!seleccion.has(emp.id)) seleccion.set(emp.id, new Set());
+        const selSet = seleccion.get(emp.id);
+        const hoy = esDeHoy(emp.ultima_vez_compartida);
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-top">
+            <strong>${escapeHtml(emp.nombre)}</strong>
+            <span class="badge ${hoy ? 'ok' : ''}">${hoy ? 'Publicado hoy' : 'Pendiente'}</span>
+          </div>
+          <div class="copy-box">${escapeHtml(emp.copy || '(Sin copy)')}</div>
+          <div class="media-list">
+            ${emp.archivos.map((a) => {
+              const checked = selSet.has(a.id) ? 'checked' : '';
+              const media = a.tipo === 'video'
+                ? `<video src="${a.url}" muted playsinline preload="metadata"></video>`
+                : `<img src="${a.url}" loading="lazy" alt="" />`;
+              return `
+                <label class="media-item ${checked ? 'selected' : ''}">
+                  <input type="checkbox" data-emp="${emp.id}" data-arc="${a.id}" ${checked} />
+                  ${media}
+                  <span class="tag">${a.etiqueta}</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+          <div class="actions">
+            <button class="secondary" data-copy="${emp.id}">Copiar copy</button>
+            <button data-share="${emp.id}">Compartir en Android</button>
+          </div>
+        `;
+        cont.appendChild(card);
+      }
+
+      cont.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        cb.onchange = () => {
+          const set = seleccion.get(cb.dataset.emp);
+          if (cb.checked) set.add(cb.dataset.arc);
+          else set.delete(cb.dataset.arc);
+          render();
+        };
+      });
+
+      cont.querySelectorAll('[data-copy]').forEach((btn) => {
+        btn.onclick = async () => {
+          const emp = empresasCache.find((x) => x.id === btn.dataset.copy);
+          await navigator.clipboard.writeText(emp.copy || '');
+          setStatus(`Copy de "${emp.nombre}" copiado.`);
+        };
+      });
+
+      cont.querySelectorAll('[data-share]').forEach((btn) => {
+        btn.onclick = () => compartirEmpresa(btn.dataset.share, btn);
+      });
+    }
+
+    async function compartirEmpresa(empId, btn) {
+      const emp = empresasCache.find((x) => x.id === empId);
+      const selIds = seleccion.get(empId) || new Set();
+      const elegidos = emp.archivos.filter((a) => selIds.has(a.id));
+      if (!elegidos.length) return alert('Tildá al menos una foto o video.');
+
+      btn.disabled = true;
+      setStatus(`Preparando archivos de "${emp.nombre}"...`);
+      try {
+        if (emp.copy && navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(emp.copy).catch(() => {});
+        }
+
+        const files = [];
+        for (let i = 0; i < elegidos.length; i++) {
+          const a = elegidos[i];
+          const res = await fetch(a.url);
+          const blob = await res.blob();
+          const ext = (blob.type.split('/')[1] || (a.tipo === 'video' ? 'mp4' : 'jpg')).split(';')[0];
+          files.push(new File([blob], `${emp.nombre.replace(/\W+/g, '_')}_${i + 1}.${ext}`, { type: blob.type }));
+        }
+
+        if (navigator.canShare && navigator.canShare({ files })) {
+          await navigator.share({ files });
+          await supabase
+            .from('empresas')
+            .update({ ultima_vez_compartida: new Date().toISOString() })
+            .eq('id', emp.id);
+          setStatus(`Listo: "${emp.nombre}" compartido.`);
+          await cargarDatos();
+        } else {
+          alert('Tu navegador no soporta compartir archivos con Web Share API.');
+        }
+      } catch (e) {
+        if (e.name !== 'AbortError') alert('Error al compartir: ' + e.message);
+        setStatus('');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    cargarDatos();
+  </script>
+</body>
+</html>
