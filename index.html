@@ -275,21 +275,6 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .badge {
-      font-size: 0.95rem;
-      font-weight: 700;
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      flex-shrink: 0;
-    }
-    .badge.ok {
-      color: #0f766e;
-      border-color: #99f6e4;
-      background: #f0fdfa;
-    }
 
     /* Botones modernos (tamaño x2) */
     .top-actions {
@@ -593,7 +578,7 @@
     async function cargarDatos() {
       setStatus('Cargando...');
       const [{ data: emps, error: e1 }, { data: archs, error: e2 }] = await Promise.all([
-        supabase.from('empresas').select('*').order('ultima_vez_compartida', { ascending: true, nullsFirst: true }),
+        supabase.from('empresas').select('*').order('id', { ascending: true }),
         supabase.from('archivos').select('*').order('created_at', { ascending: true })
       ]);
       if (e1 || e2) {
@@ -608,13 +593,6 @@
       empresasCache = (emps || []).map((e) => ({ ...e, archivos: porEmp.get(e.id) || [] }));
       setStatus(`${empresasCache.length} empresas cargadas.`);
       render();
-    }
-
-    function esDeHoy(iso) {
-      if (!iso) return false;
-      const d = new Date(iso);
-      const now = new Date();
-      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
     }
 
     function render() {
@@ -636,7 +614,6 @@
       for (const emp of lista) {
         if (!seleccion.has(emp.id)) seleccion.set(emp.id, new Set());
         const selSet = seleccion.get(emp.id);
-        const hoy = esDeHoy(emp.ultima_vez_compartida);
 
         const slide = document.createElement('div');
         slide.className = 'slide';
@@ -644,7 +621,6 @@
           <div class="slide-header">
             <div class="title-row">
               <h2 class="emp-title">${escapeHtml(emp.nombre)}</h2>
-              <span class="badge ${hoy ? 'ok' : ''}">${hoy ? 'Hoy' : 'Pendiente'}</span>
             </div>
             <div class="top-actions">
               <button data-add="${emp.id}">${ICON_PLUS}<span>Archivos</span></button>
@@ -753,12 +729,7 @@
 
         if (navigator.canShare && navigator.canShare({ files })) {
           await navigator.share({ files });
-          await supabase
-            .from('empresas')
-            .update({ ultima_vez_compartida: new Date().toISOString() })
-            .eq('id', emp.id);
           setStatus(`Listo: "${emp.nombre}" compartido.`);
-          await cargarDatos();
         } else {
           alert('Tu navegador no soporta compartir archivos con Web Share API.');
         }
@@ -777,6 +748,7 @@
   </script>
 </body>
 </html>
+
 
 
 
