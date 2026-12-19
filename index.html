@@ -2,68 +2,247 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>AppPublis</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0f172a" />
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 14px; }
-    header { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
-    h1 { margin: 0; font-size: 1.2rem; flex: 1; }
-    input, textarea, select, button { border-radius: 10px; border: 1px solid #334155; font-size: 0.95rem; }
-    input, textarea, select { background: #1e293b; color: #f8fafc; padding: 10px; width: 100%; }
-    button { background: #2563eb; color: #fff; border: none; padding: 10px 14px; font-weight: 600; cursor: pointer; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #0f172a;
+      color: #f8fafc;
+      touch-action: manipulation;
+    }
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      padding: 10px;
+      gap: 8px;
+    }
+    header {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    h1 { margin: 0; font-size: 1.1rem; white-space: nowrap; }
+    input, textarea, select, button {
+      border-radius: 10px;
+      border: 1px solid #334155;
+      font-size: 0.95rem;
+    }
+    input, textarea, select {
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 9px 10px;
+      width: 100%;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 9px 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     button.secondary { background: #334155; }
     button.success { background: #16a34a; }
+    button.danger { background: #dc2626; }
     button:disabled { opacity: 0.6; cursor: wait; }
-    .panel { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .badge { font-size: 0.75rem; padding: 3px 8px; border-radius: 999px; background: #0f172a; color: #94a3b8; }
-    .badge.ok { color: #4ade80; border: 1px solid #166534; }
-    .copy-box { background: #0f172a; padding: 8px 10px; border-radius: 8px; font-size: 0.85rem; white-space: pre-wrap; max-height: 110px; overflow: auto; }
-    .media-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .media-item { position: relative; border-radius: 8px; overflow: hidden; border: 2px solid transparent; background: #0f172a; aspect-ratio: 1 / 1; }
-    .media-item.selected { border-color: #38bdf8; }
-    .media-item img, .media-item video { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .media-item input[type="checkbox"] { position: absolute; top: 6px; left: 6px; width: 20px; height: 20px; }
-    .tag { position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.75); font-size: 0.65rem; padding: 2px 5px; border-radius: 5px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .actions button { flex: 1; min-width: 120px; }
-    .status { font-size: 0.85rem; color: #38bdf8; min-height: 20px; }
+
+    .topbar-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: #38bdf8;
+      flex-shrink: 0;
+      gap: 8px;
+    }
+    .slider-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .slider-nav button { padding: 5px 10px; font-size: 0.82rem; }
+
+    .panel {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 12px;
+      overflow-y: auto;
+      max-height: 75dvh;
+      z-index: 20;
+    }
     .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     .row > * { flex: 1; min-width: 140px; }
+
+    .slider {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      gap: 0;
+      touch-action: pan-x;
+      scrollbar-width: none;
+    }
+    .slider::-webkit-scrollbar { display: none; }
+
+    .slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      display: flex;
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .card-top strong { font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .badge { font-size: 0.75rem; padding: 3px 9px; border-radius: 999px; background: #0f172a; color: #94a3b8; flex-shrink: 0; }
+    .badge.ok { color: #4ade80; border: 1px solid #166534; }
+
+    .copy-box {
+      background: #0f172a;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+      max-height: 120px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .media-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      align-content: start;
+      padding-right: 2px;
+    }
+    .media-item {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      background: #0f172a;
+      aspect-ratio: 1 / 1;
+    }
+    .media-item.selected { border-color: #38bdf8; }
+    .media-item img, .media-item video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .media-item input[type="checkbox"] {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      width: 22px;
+      height: 22px;
+      margin: 0;
+    }
+    .del-media {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #f87171;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+    .tag {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      background: rgba(0,0,0,0.75);
+      font-size: 0.68rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .actions .full { grid-column: 1 / -1; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>AppPublis</h1>
-    <input id="buscador" type="search" placeholder="Buscar empresa..." style="max-width: 240px;" />
-    <button class="secondary" id="btnToggleForm">+ Nueva empresa</button>
-  </header>
+  <div class="app">
+    <header>
+      <h1>AppPublis</h1>
+      <input id="buscador" type="search" placeholder="Buscar..." />
+      <button class="secondary" id="btnToggleForm">+ Nueva</button>
+    </header>
 
-  <section class="panel" id="formPanel" style="display:none;">
-    <h3 style="margin-top:0;">Cargar empresa</h3>
-    <input id="empNombre" placeholder="Nombre de la empresa" />
-    <div class="row">
-      <textarea id="empCopy" rows="4" placeholder="Pegá acá el copy de WhatsApp..."></textarea>
+    <div class="topbar-status">
+      <span id="estadoGlobal">Cargando...</span>
+      <div class="slider-nav">
+        <button class="secondary" id="btnPrev">◀</button>
+        <span id="contadorSlide">0 / 0</span>
+        <button class="secondary" id="btnNext">▶</button>
+      </div>
     </div>
-    <div class="row">
-      <select id="empEtiqueta">
-        <option value="feed">Etiqueta: Feed</option>
-        <option value="historia">Etiqueta: Historia</option>
-      </select>
-      <input id="empArchivos" type="file" accept="image/*,video/*" multiple />
-    </div>
-    <div class="row">
-      <button class="success" id="btnGuardarEmp">Guardar empresa</button>
-    </div>
-  </section>
 
-  <div class="status" id="estadoGlobal"></div>
-  <div class="grid" id="listaEmpresas"></div>
+    <section class="panel" id="formPanel" style="display:none;">
+      <h3 style="margin:0 0 8px 0;">Cargar empresa</h3>
+      <input id="empNombre" placeholder="Nombre de la empresa" />
+      <div class="row">
+        <textarea id="empCopy" rows="3" placeholder="Pegá acá el copy..."></textarea>
+      </div>
+      <div class="row">
+        <select id="empEtiqueta">
+          <option value="feed">Etiqueta: Feed</option>
+          <option value="historia">Etiqueta: Historia</option>
+        </select>
+        <input id="empArchivos" type="file" accept="image/*,video/*" multiple />
+      </div>
+      <div class="row">
+        <button class="success" id="btnGuardarEmp">Guardar empresa</button>
+        <button class="secondary" id="btnCerrarForm">Cancelar</button>
+      </div>
+    </section>
+
+    <main class="slider" id="listaEmpresas"></main>
+    <input id="inputAgregarArchivos" type="file" accept="image/*,video/*" multiple style="display:none;" />
+  </div>
 
   <script type="module">
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -73,8 +252,10 @@
     const BUCKET = 'publicidades';
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-    const seleccion = new Map(); // empresaId -> Set(archivoId)
+    const seleccion = new Map();
     let empresasCache = [];
+    let indiceActual = 0;
+    let empresaDestinoUpload = null;
 
     const $ = (id) => document.getElementById(id);
     const setStatus = (msg) => { $('estadoGlobal').textContent = msg; };
@@ -83,12 +264,63 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
+    document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+
     $('btnToggleForm').onclick = () => {
       const p = $('formPanel');
       p.style.display = p.style.display === 'none' ? 'block' : 'none';
     };
+    $('btnCerrarForm').onclick = () => { $('formPanel').style.display = 'none'; };
 
-    $('buscador').oninput = () => render();
+    $('buscador').oninput = () => {
+      indiceActual = 0;
+      render();
+    };
+
+    $('btnPrev').onclick = () => irASlide(indiceActual - 1);
+    $('btnNext').onclick = () => irASlide(indiceActual + 1);
+
+    function irASlide(idx) {
+      const slider = $('listaEmpresas');
+      const total = slider.children.length;
+      if (!total) return;
+      indiceActual = Math.max(0, Math.min(total - 1, idx));
+      slider.scrollTo({ left: indiceActual * slider.clientWidth, behavior: 'smooth' });
+      actualizarContador(total);
+    }
+
+    function actualizarContador(total) {
+      $('contadorSlide').textContent = total ? `${indiceActual + 1} / ${total}` : '0 / 0';
+    }
+
+    $('listaEmpresas').addEventListener('scroll', () => {
+      const slider = $('listaEmpresas');
+      if (!slider.clientWidth) return;
+      const nuevoIdx = Math.round(slider.scrollLeft / slider.clientWidth);
+      if (nuevoIdx !== indiceActual && nuevoIdx < slider.children.length) {
+        indiceActual = nuevoIdx;
+        actualizarContador(slider.children.length);
+      }
+    }, { passive: true });
+
+    async function subirArchivosAEmpresa(empId, etiqueta, files) {
+      for (const file of files) {
+        const ext = file.name.split('.').pop() || 'bin';
+        const path = `${empId}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+        const { error: upErr } = await supabase.storage.from(BUCKET).upload(path, file);
+        if (upErr) throw upErr;
+
+        const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(path);
+        const tipo = file.type.startsWith('video/') ? 'video' : 'imagen';
+        const { error: arcErr } = await supabase.from('archivos').insert({
+          empresa_id: empId,
+          url: pub.publicUrl,
+          tipo,
+          etiqueta
+        });
+        if (arcErr) throw arcErr;
+      }
+    }
 
     $('btnGuardarEmp').onclick = async () => {
       const nombre = $('empNombre').value.trim();
@@ -107,22 +339,7 @@
           .single();
         if (error) throw error;
 
-        for (const file of files) {
-          const ext = file.name.split('.').pop() || 'bin';
-          const path = `${emp.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
-          const { error: upErr } = await supabase.storage.from(BUCKET).upload(path, file);
-          if (upErr) throw upErr;
-
-          const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(path);
-          const tipo = file.type.startsWith('video/') ? 'video' : 'imagen';
-          const { error: arcErr } = await supabase.from('archivos').insert({
-            empresa_id: emp.id,
-            url: pub.publicUrl,
-            tipo,
-            etiqueta
-          });
-          if (arcErr) throw arcErr;
-        }
+        await subirArchivosAEmpresa(emp.id, etiqueta, files);
 
         $('empNombre').value = '';
         $('empCopy').value = '';
@@ -138,14 +355,34 @@
       }
     };
 
+    $('inputAgregarArchivos').onchange = async () => {
+      const files = Array.from($('inputAgregarArchivos').files || []);
+      const empId = empresaDestinoUpload;
+      $('inputAgregarArchivos').value = '';
+      if (!empId || !files.length) return;
+
+      const etiqueta = prompt('Etiqueta para estos archivos: escribí "feed" o "historia"', 'feed') === 'historia' ? 'historia' : 'feed';
+      setStatus('Subiendo archivos...');
+      try {
+        await subirArchivosAEmpresa(empId, etiqueta, files);
+        setStatus('Archivos agregados.');
+        await cargarDatos();
+      } catch (e) {
+        alert('Error al agregar archivos: ' + e.message);
+        setStatus('');
+      } finally {
+        empresaDestinoUpload = null;
+      }
+    };
+
     async function cargarDatos() {
-      setStatus('Cargando empresas...');
+      setStatus('Cargando...');
       const [{ data: emps, error: e1 }, { data: archs, error: e2 }] = await Promise.all([
         supabase.from('empresas').select('*').order('ultima_vez_compartida', { ascending: true, nullsFirst: true }),
         supabase.from('archivos').select('*').order('created_at', { ascending: true })
       ]);
       if (e1 || e2) {
-        setStatus('Error cargando datos (revisá SQL y RLS en Supabase).');
+        setStatus('Error cargando datos (revisá SQL y RLS).');
         return;
       }
       const porEmp = new Map();
@@ -154,7 +391,7 @@
         porEmp.get(a.empresa_id).push(a);
       }
       empresasCache = (emps || []).map((e) => ({ ...e, archivos: porEmp.get(e.id) || [] }));
-      setStatus(`${empresasCache.length} empresas cargadas.`);
+      setStatus(`${empresasCache.length} empresas`);
       render();
     }
 
@@ -171,40 +408,48 @@
       const cont = $('listaEmpresas');
       cont.innerHTML = '';
 
+      if (indiceActual >= lista.length) indiceActual = Math.max(0, lista.length - 1);
+      actualizarContador(lista.length);
+
       for (const emp of lista) {
         if (!seleccion.has(emp.id)) seleccion.set(emp.id, new Set());
         const selSet = seleccion.get(emp.id);
         const hoy = esDeHoy(emp.ultima_vez_compartida);
 
-        const card = document.createElement('div');
-        card.className = 'card';
-        card.innerHTML = `
-          <div class="card-top">
-            <strong>${escapeHtml(emp.nombre)}</strong>
-            <span class="badge ${hoy ? 'ok' : ''}">${hoy ? 'Publicado hoy' : 'Pendiente'}</span>
-          </div>
-          <div class="copy-box">${escapeHtml(emp.copy || '(Sin copy)')}</div>
-          <div class="media-list">
-            ${emp.archivos.map((a) => {
-              const checked = selSet.has(a.id) ? 'checked' : '';
-              const media = a.tipo === 'video'
-                ? `<video src="${a.url}" muted playsinline preload="metadata"></video>`
-                : `<img src="${a.url}" loading="lazy" alt="" />`;
-              return `
-                <label class="media-item ${checked ? 'selected' : ''}">
-                  <input type="checkbox" data-emp="${emp.id}" data-arc="${a.id}" ${checked} />
-                  ${media}
-                  <span class="tag">${a.etiqueta}</span>
-                </label>
-              `;
-            }).join('')}
-          </div>
-          <div class="actions">
-            <button class="secondary" data-copy="${emp.id}">Copiar copy</button>
-            <button data-share="${emp.id}">Compartir en Android</button>
+        const slide = document.createElement('div');
+        slide.className = 'slide';
+        slide.innerHTML = `
+          <div class="card">
+            <div class="card-top">
+              <strong>${escapeHtml(emp.nombre)}</strong>
+              <span class="badge ${hoy ? 'ok' : ''}">${hoy ? 'Publicado hoy' : 'Pendiente'}</span>
+            </div>
+            <div class="copy-box">${escapeHtml(emp.copy || '(Sin copy)')}</div>
+            <div class="media-list">
+              ${emp.archivos.map((a) => {
+                const checked = selSet.has(a.id) ? 'checked' : '';
+                const media = a.tipo === 'video'
+                  ? `<video src="${a.url}" muted playsinline preload="metadata"></video>`
+                  : `<img src="${a.url}" loading="lazy" alt="" />`;
+                return `
+                  <label class="media-item ${checked ? 'selected' : ''}">
+                    <input type="checkbox" data-emp="${emp.id}" data-arc="${a.id}" ${checked} />
+                    <button type="button" class="del-media" data-del-arc="${a.id}" data-emp="${emp.id}" title="Quitar archivo">×</button>
+                    ${media}
+                    <span class="tag">${a.etiqueta}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+            <div class="actions">
+              <button class="secondary" data-add="${emp.id}">+ Archivos</button>
+              <button class="danger" data-del-emp="${emp.id}">Quitar publi</button>
+              <button class="secondary" data-copy="${emp.id}">Copiar copy</button>
+              <button data-share="${emp.id}">Compartir</button>
+            </div>
           </div>
         `;
-        cont.appendChild(card);
+        cont.appendChild(slide);
       }
 
       cont.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
@@ -213,6 +458,36 @@
           if (cb.checked) set.add(cb.dataset.arc);
           else set.delete(cb.dataset.arc);
           render();
+        };
+      });
+
+      cont.querySelectorAll('[data-add]').forEach((btn) => {
+        btn.onclick = () => {
+          empresaDestinoUpload = btn.dataset.add;
+          $('inputAgregarArchivos').click();
+        };
+      });
+
+      cont.querySelectorAll('[data-del-arc]').forEach((btn) => {
+        btn.onclick = async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!confirm('¿Quitar este archivo?')) return;
+          const { error } = await supabase.from('archivos').delete().eq('id', btn.dataset.delArc);
+          if (error) return alert('Error: ' + error.message);
+          seleccion.get(btn.dataset.emp)?.delete(btn.dataset.delArc);
+          await cargarDatos();
+        };
+      });
+
+      cont.querySelectorAll('[data-del-emp]').forEach((btn) => {
+        btn.onclick = async () => {
+          const emp = empresasCache.find((x) => x.id === btn.dataset.delEmp);
+          if (!emp || !confirm(`¿Quitar la publicidad "${emp.nombre}"?`)) return;
+          const { error } = await supabase.from('empresas').delete().eq('id', emp.id);
+          if (error) return alert('Error: ' + error.message);
+          seleccion.delete(emp.id);
+          await cargarDatos();
         };
       });
 
@@ -227,6 +502,8 @@
       cont.querySelectorAll('[data-share]').forEach((btn) => {
         btn.onclick = () => compartirEmpresa(btn.dataset.share, btn);
       });
+
+      irASlide(indiceActual);
     }
 
     async function compartirEmpresa(empId, btn) {
@@ -236,7 +513,7 @@
       if (!elegidos.length) return alert('Tildá al menos una foto o video.');
 
       btn.disabled = true;
-      setStatus(`Preparando archivos de "${emp.nombre}"...`);
+      setStatus(`Preparando "${emp.nombre}"...`);
       try {
         if (emp.copy && navigator.clipboard?.writeText) {
           await navigator.clipboard.writeText(emp.copy).catch(() => {});
@@ -278,4 +555,5 @@
   </script>
 </body>
 </html>
+
 
