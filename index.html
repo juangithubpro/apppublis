@@ -5,23 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>AppPublis</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#0b1120" />
+  <meta name="theme-color" content="#ffffff" />
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-2: #1e293b;
-      --border: rgba(148, 163, 184, 0.22);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --primary: #2563eb;
-      --success: #16a34a;
-      --danger: #e11d48;
+      --bg: #ffffff;
+      --surface: #fafafa;
+      --border: #dbdbdb;
+      --text: #0f0f0f;
+      --muted: #737373;
+      --ig-blue: #0095f6;
+      --danger: #ed4956;
     }
     * {
       box-sizing: border-box;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
     html, body {
@@ -30,138 +27,192 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background: radial-gradient(circle at top, #13203a 0%, var(--bg) 58%);
+      background: var(--bg);
       color: var(--text);
       touch-action: manipulation;
     }
-    .app {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      height: 100dvh;
-      padding: 10px 12px;
-      gap: 10px;
-    }
 
-    /* Menú superior cuadrado: Buscar + Nueva */
-    .menu-box {
+    /* Top bar tipo Instagram */
+    .topbar {
+      height: 56px;
+      padding: 0 12px;
       display: flex;
-      align-items: stretch;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .menu-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .menu-btn span,
+    .menu-btn span::before,
+    .menu-btn span::after {
+      display: block;
+      width: 18px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      position: relative;
+    }
+    .menu-btn span::before,
+    .menu-btn span::after {
+      content: "";
+      position: absolute;
+      left: 0;
+    }
+    .menu-btn span::before { top: -6px; }
+    .menu-btn span::after { top: 6px; }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .counter-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
+      border-radius: 999px;
+      padding: 5px 10px;
       flex-shrink: 0;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      padding: 0 12px;
-      font-weight: 800;
-      font-size: 1rem;
-      letter-spacing: 0.02em;
+
+    /* Drawer lateral izquierdo */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.42);
+      z-index: 40;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: min(82vw, 320px);
+      height: 100dvh;
+      background: var(--bg);
       border-right: 1px solid var(--border);
-      color: #e2e8f0;
-      white-space: nowrap;
+      z-index: 50;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      overflow-y: auto;
     }
-    .search-wrap {
-      flex: 1;
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-head {
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
     }
-    .search-wrap input {
-      width: 100%;
-      height: 44px;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
+    .drawer-head strong { font-size: 1.05rem; }
+    .drawer-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
       color: var(--text);
-      padding: 0 12px;
-      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .drawer input,
+    .drawer textarea,
+    .drawer select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 0.94rem;
       outline: none;
     }
-    .menu-box .btn-new {
+    .drawer input:focus,
+    .drawer textarea:focus,
+    .drawer select:focus {
+      border-color: var(--ig-blue);
+      background: var(--bg);
+    }
+
+    .drawer-btn-primary {
+      width: 100%;
+      min-height: 44px;
       border: 0;
-      border-left: 1px solid var(--border);
-      border-radius: 0;
-      background: rgba(56, 189, 248, 0.14);
-      color: #e0f2fe;
-      padding: 0 16px;
+      border-radius: 10px;
+      background: var(--ig-blue);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .drawer-btn-secondary {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
       font-weight: 700;
       font-size: 0.92rem;
       cursor: pointer;
-      white-space: nowrap;
-    }
-    .menu-box .btn-new:active { background: rgba(56, 189, 248, 0.28); }
-
-    /* Fila de estado y navegación */
-    .subbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-      padding: 0 2px;
-    }
-    .status {
-      font-size: 0.85rem;
-      color: var(--accent);
-      font-weight: 600;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .slider-nav {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .slider-nav button {
-      min-height: 36px;
-      padding: 0 13px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .slider-nav span {
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: #cbd5e1;
-      min-width: 46px;
-      text-align: center;
     }
 
-    /* Panel alta empresa */
-    .panel {
-      background: var(--surface);
+    .form-box {
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+      padding: 12px;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
-      overflow-y: auto;
-      max-height: 68dvh;
-      z-index: 20;
+      background: var(--surface);
     }
-    .panel input, .panel textarea, .panel select {
-      width: 100%;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.95rem;
-    }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .row > * { flex: 1; min-width: 140px; }
+    .form-box.open { display: flex; }
 
-    /* Slider horizontal */
+    .drawer-status {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Contenedor principal full screen */
+    .app {
+      height: calc(100dvh - 56px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
     .slider {
       flex: 1;
-      min-height: 0;
       width: 100%;
       display: flex;
       overflow-x: auto;
@@ -180,153 +231,109 @@
       scroll-snap-align: start;
       scroll-snap-stop: always;
       display: flex;
-      align-items: center;
-      justify-content: center;
+      flex-direction: column;
+      overflow: hidden;
     }
 
-    /* Tarjeta principal centrada */
-    .card {
-      width: 100%;
-      height: 100%;
-      max-height: 100%;
-      background: linear-gradient(180deg, rgba(17, 24, 39, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+    /* Cabecera de empresa + botones arriba */
+    .slide-header {
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      gap: 12px;
-      overflow: hidden;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
       gap: 10px;
       flex-shrink: 0;
     }
-    .card-top strong {
-      font-size: 1.45rem;
-      line-height: 1.15;
-      letter-spacing: -0.01em;
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .emp-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .badge {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      padding: 5px 11px;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(30, 41, 59, 0.9);
-      color: var(--muted);
       border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
       flex-shrink: 0;
     }
     .badge.ok {
-      color: #4ade80;
-      background: rgba(22, 101, 52, 0.25);
-      border-color: rgba(74, 222, 128, 0.45);
+      color: #0f766e;
+      border-color: #99f6e4;
+      background: #f0fdfa;
     }
 
-    /* Copy más grande y legible */
-    .copy-box {
-      background: rgba(2, 6, 23, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 0.98rem;
-      line-height: 1.45;
-      white-space: pre-wrap;
-      min-height: 84px;
-      max-height: 185px;
-      overflow-y: auto;
-      flex-shrink: 0;
-      color: #f1f5f9;
-    }
-
-    /* Controles profesionales arriba del bloque multimedia */
-    .actions {
+    .top-actions {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 9px;
-      flex-shrink: 0;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 8px;
     }
-    .actions button {
-      min-height: 48px;
+    .top-actions button {
+      min-height: 44px;
       border-radius: 10px;
-      border: 1px solid transparent;
-      font-size: 0.94rem;
+      font-size: 0.9rem;
       font-weight: 700;
-      letter-spacing: 0.01em;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
       cursor: pointer;
-      transition: transform 0.08s ease, filter 0.15s ease;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
     }
-    .actions button:active { transform: scale(0.98); }
-    .actions button:disabled { opacity: 0.6; cursor: wait; }
-
-    .btn-ghost {
-      background: rgba(30, 41, 59, 0.92);
-      color: #e2e8f0;
-      border-color: var(--border) !important;
+    .top-actions .btn-del {
+      color: var(--danger);
+      border-color: #fecdd3;
+      background: #fff5f5;
     }
-    .btn-danger {
-      background: rgba(225, 29, 72, 0.16);
-      color: #fda4af;
-      border-color: rgba(244, 63, 94, 0.45) !important;
+    .top-actions .btn-share {
+      border: 0;
+      background: var(--ig-blue);
+      color: #fff;
     }
-    .btn-share {
-      background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
-      color: #ffffff;
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.32);
-    }
-    .btn-success {
-      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
-      color: #ffffff;
-    }
+    .top-actions button:disabled { opacity: 0.6; cursor: wait; }
 
     /* Grilla centrada de archivos */
-    .media-stage {
+    .media-wrap {
       flex: 1;
       min-height: 0;
+      padding: 10px 12px 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(2, 6, 23, 0.36);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 12px;
-      padding: 8px;
       overflow: hidden;
     }
-    .media-list {
+    .media-grid {
       width: 100%;
       max-height: 100%;
       overflow-y: auto;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 3px;
       align-content: center;
     }
     .media-item {
       position: relative;
-      border-radius: 10px;
+      aspect-ratio: 1 / 1;
+      background: var(--surface);
       overflow: hidden;
       border: 2px solid transparent;
-      background: #020617;
-      aspect-ratio: 1 / 1;
     }
     .media-item.selected {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+      border-color: var(--ig-blue);
     }
-    .media-item img, .media-item video {
+    .media-item img,
+    .media-item video {
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -339,20 +346,19 @@
       width: 22px;
       height: 22px;
       margin: 0;
-      accent-color: var(--accent);
+      accent-color: var(--ig-blue);
     }
     .del-media {
       position: absolute;
       top: 6px;
       right: 6px;
-      width: 26px;
-      height: 26px;
-      padding: 0;
+      width: 24px;
+      height: 24px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(15, 23, 42, 0.88);
-      color: #fda4af;
-      font-size: 1rem;
+      border: 0;
+      background: rgba(15, 15, 15, 0.72);
+      color: #fff;
+      font-size: 0.95rem;
       line-height: 1;
       cursor: pointer;
     }
@@ -360,54 +366,50 @@
       position: absolute;
       bottom: 5px;
       right: 5px;
-      background: rgba(2, 6, 23, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #e2e8f0;
-      font-size: 0.68rem;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 999px;
+      background: rgba(15, 15, 15, 0.72);
+      color: #fff;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="menu-box">
-      <div class="brand">AppPublis</div>
-      <div class="search-wrap">
-        <input id="buscador" type="search" placeholder="Buscar empresa..." />
-      </div>
-      <button class="btn-new" id="btnToggleForm">+ Nueva</button>
+  <header class="topbar">
+    <button class="menu-btn" id="btnOpenDrawer" aria-label="Abrir menú">
+      <span></span>
+    </button>
+    <div class="brand-title">AppPublis</div>
+    <div class="counter-pill" id="contadorSlide">0 / 0</div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <strong>Menú</strong>
+      <button class="drawer-close" id="btnCloseDrawer">✕</button>
     </div>
 
-    <div class="subbar">
-      <span class="status" id="estadoGlobal">Cargando...</span>
-      <div class="slider-nav">
-        <button id="btnPrev" aria-label="Anterior">◀</button>
-        <span id="contadorSlide">0 / 0</span>
-        <button id="btnNext" aria-label="Siguiente">▶</button>
-      </div>
-    </div>
+    <input id="buscador" type="search" placeholder="Buscar empresa..." />
 
-    <section class="panel" id="formPanel" style="display:none;">
-      <h3 style="margin:0 0 8px 0;">Cargar empresa</h3>
+    <button class="drawer-btn-primary" id="btnToggleForm">+ Agregar publicidad</button>
+
+    <section class="form-box" id="formPanel">
       <input id="empNombre" placeholder="Nombre de la empresa" />
-      <div class="row">
-        <textarea id="empCopy" rows="4" placeholder="Pegá acá el copy..."></textarea>
-      </div>
-      <div class="row">
-        <select id="empEtiqueta">
-          <option value="feed">Etiqueta: Feed</option>
-          <option value="historia">Etiqueta: Historia</option>
-        </select>
-        <input id="empArchivos" type="file" accept="image/*,video/*" multiple />
-      </div>
-      <div class="row">
-        <button class="btn-success" id="btnGuardarEmp">Guardar empresa</button>
-        <button class="btn-ghost" id="btnCerrarForm">Cancelar</button>
-      </div>
+      <textarea id="empCopy" rows="3" placeholder="Copy (queda oculto en la vista)"></textarea>
+      <select id="empEtiqueta">
+        <option value="feed">Etiqueta: Feed</option>
+        <option value="historia">Etiqueta: Historia</option>
+      </select>
+      <input id="empArchivos" type="file" accept="image/*,video/*" multiple />
+      <button class="drawer-btn-primary" id="btnGuardarEmp">Guardar</button>
     </section>
 
+    <div class="drawer-status" id="estadoGlobal">Cargando...</div>
+  </aside>
+
+  <div class="app">
     <main class="slider" id="listaEmpresas"></main>
     <input id="inputAgregarArchivos" type="file" accept="image/*,video/*" multiple style="display:none;" />
   </div>
@@ -434,28 +436,23 @@
 
     document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
 
-    $('btnToggleForm').onclick = () => {
-      const p = $('formPanel');
-      p.style.display = p.style.display === 'none' ? 'block' : 'none';
+    const setDrawer = (open) => {
+      $('drawer').classList.toggle('open', open);
+      $('drawerBackdrop').classList.toggle('open', open);
     };
-    $('btnCerrarForm').onclick = () => { $('formPanel').style.display = 'none'; };
+
+    $('btnOpenDrawer').onclick = () => setDrawer(true);
+    $('btnCloseDrawer').onclick = () => setDrawer(false);
+    $('drawerBackdrop').onclick = () => setDrawer(false);
+
+    $('btnToggleForm').onclick = () => {
+      $('formPanel').classList.toggle('open');
+    };
 
     $('buscador').oninput = () => {
       indiceActual = 0;
       render();
     };
-
-    $('btnPrev').onclick = () => irASlide(indiceActual - 1);
-    $('btnNext').onclick = () => irASlide(indiceActual + 1);
-
-    function irASlide(idx) {
-      const slider = $('listaEmpresas');
-      const total = slider.children.length;
-      if (!total) return;
-      indiceActual = Math.max(0, Math.min(total - 1, idx));
-      slider.scrollTo({ left: indiceActual * slider.clientWidth, behavior: 'smooth' });
-      actualizarContador(total);
-    }
 
     function actualizarContador(total) {
       $('contadorSlide').textContent = total ? `${indiceActual + 1} / ${total}` : '0 / 0';
@@ -512,12 +509,12 @@
         $('empNombre').value = '';
         $('empCopy').value = '';
         $('empArchivos').value = '';
-        $('formPanel').style.display = 'none';
+        $('formPanel').classList.remove('open');
+        setDrawer(false);
         setStatus('Empresa guardada.');
         await cargarDatos();
       } catch (e) {
         alert('Error: ' + e.message);
-        setStatus('');
       } finally {
         $('btnGuardarEmp').disabled = false;
       }
@@ -529,7 +526,7 @@
       $('inputAgregarArchivos').value = '';
       if (!empId || !files.length) return;
 
-      const etiqueta = prompt('Etiqueta para estos archivos: escribí "feed" o "historia"', 'feed') === 'historia' ? 'historia' : 'feed';
+      const etiqueta = prompt('Etiqueta: "feed" o "historia"', 'feed') === 'historia' ? 'historia' : 'feed';
       setStatus('Subiendo archivos...');
       try {
         await subirArchivosAEmpresa(empId, etiqueta, files);
@@ -537,7 +534,6 @@
         await cargarDatos();
       } catch (e) {
         alert('Error al agregar archivos: ' + e.message);
-        setStatus('');
       } finally {
         empresaDestinoUpload = null;
       }
@@ -559,7 +555,7 @@
         porEmp.get(a.empresa_id).push(a);
       }
       empresasCache = (emps || []).map((e) => ({ ...e, archivos: porEmp.get(e.id) || [] }));
-      setStatus(`${empresasCache.length} empresas`);
+      setStatus(`${empresasCache.length} empresas cargadas.`);
       render();
     }
 
@@ -587,35 +583,33 @@
         const slide = document.createElement('div');
         slide.className = 'slide';
         slide.innerHTML = `
-          <div class="card">
-            <div class="card-top">
-              <strong>${escapeHtml(emp.nombre)}</strong>
-              <span class="badge ${hoy ? 'ok' : ''}">${hoy ? 'Publicado hoy' : 'Pendiente'}</span>
+          <div class="slide-header">
+            <div class="title-row">
+              <h2 class="emp-title">${escapeHtml(emp.nombre)}</h2>
+              <span class="badge ${hoy ? 'ok' : ''}">${hoy ? 'Hoy' : 'Pendiente'}</span>
             </div>
-            <div class="copy-box">${escapeHtml(emp.copy || '(Sin copy)')}</div>
-            <div class="actions">
-              <button class="btn-ghost" data-add="${emp.id}">+ Archivos</button>
-              <button class="btn-danger" data-del-emp="${emp.id}">Quitar publi</button>
-              <button class="btn-ghost" data-copy="${emp.id}">Copiar copy</button>
+            <div class="top-actions">
+              <button data-add="${emp.id}">+ Archivos</button>
+              <button class="btn-del" data-del-emp="${emp.id}">Quitar</button>
               <button class="btn-share" data-share="${emp.id}">Compartir</button>
             </div>
-            <div class="media-stage">
-              <div class="media-list">
-                ${emp.archivos.map((a) => {
-                  const checked = selSet.has(a.id) ? 'checked' : '';
-                  const media = a.tipo === 'video'
-                    ? `<video src="${a.url}" muted playsinline preload="metadata"></video>`
-                    : `<img src="${a.url}" loading="lazy" alt="" />`;
-                  return `
-                    <label class="media-item ${checked ? 'selected' : ''}">
-                      <input type="checkbox" data-emp="${emp.id}" data-arc="${a.id}" ${checked} />
-                      <button type="button" class="del-media" data-del-arc="${a.id}" data-emp="${emp.id}" title="Quitar archivo">×</button>
-                      ${media}
-                      <span class="tag">${a.etiqueta}</span>
-                    </label>
-                  `;
-                }).join('')}
-              </div>
+          </div>
+          <div class="media-wrap">
+            <div class="media-grid">
+              ${emp.archivos.map((a) => {
+                const checked = selSet.has(a.id) ? 'checked' : '';
+                const media = a.tipo === 'video'
+                  ? `<video src="${a.url}" muted playsinline preload="metadata"></video>`
+                  : `<img src="${a.url}" loading="lazy" alt="" />`;
+                return `
+                  <label class="media-item ${checked ? 'selected' : ''}">
+                    <input type="checkbox" data-emp="${emp.id}" data-arc="${a.id}" ${checked} />
+                    <button type="button" class="del-media" data-del-arc="${a.id}" data-emp="${emp.id}" title="Quitar archivo">×</button>
+                    ${media}
+                    <span class="tag">${a.etiqueta}</span>
+                  </label>
+                `;
+              }).join('')}
             </div>
           </div>
         `;
@@ -661,19 +655,14 @@
         };
       });
 
-      cont.querySelectorAll('[data-copy]').forEach((btn) => {
-        btn.onclick = async () => {
-          const emp = empresasCache.find((x) => x.id === btn.dataset.copy);
-          await navigator.clipboard.writeText(emp.copy || '');
-          setStatus(`Copy de "${emp.nombre}" copiado.`);
-        };
-      });
-
       cont.querySelectorAll('[data-share]').forEach((btn) => {
         btn.onclick = () => compartirEmpresa(btn.dataset.share, btn);
       });
 
-      irASlide(indiceActual);
+      const slider = $('listaEmpresas');
+      if (slider.children.length) {
+        slider.scrollTo({ left: indiceActual * slider.clientWidth, behavior: 'auto' });
+      }
     }
 
     async function compartirEmpresa(empId, btn) {
@@ -711,7 +700,6 @@
         }
       } catch (e) {
         if (e.name !== 'AbortError') alert('Error al compartir: ' + e.message);
-        setStatus('');
       } finally {
         btn.disabled = false;
       }
