@@ -249,11 +249,10 @@
       overflow: hidden;
     }
 
-    /* Cabecera: ocupa el espacio libre con botones enormes */
+    /* Cabecera: altura según su contenido */
     .slide-header {
-      flex: 0 0 42%;
-      min-height: 0;
-      padding: 14px 14px 16px;
+      flex: 0 0 auto;
+      padding: 12px 14px 14px;
       border-bottom: 1px solid var(--border);
       background: var(--bg);
       display: flex;
@@ -292,24 +291,37 @@
       background: #f0fdfa;
     }
 
+    /* Botones modernos */
     .top-actions {
-      flex: 1;
-      min-height: 0;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr 1.25fr;
-      gap: 12px;
+      gap: 10px;
     }
     .top-actions button {
-      min-height: 0;
-      border-radius: 18px;
-      font-size: 1.4rem;
-      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      height: 56px;
+      border-radius: 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
       cursor: pointer;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: #fff;
       color: var(--text);
       letter-spacing: 0.01em;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .top-actions button svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .top-actions button:active {
+      transform: scale(0.96);
+      box-shadow: 0 0 0 rgba(0, 0, 0, 0);
     }
     .top-actions .btn-del {
       color: var(--danger);
@@ -318,10 +330,17 @@
     }
     .top-actions .btn-share {
       grid-column: 1 / -1;
+      height: 64px;
       border: 0;
-      background: var(--ig-blue);
+      background: linear-gradient(135deg, #20a8ff 0%, #0077e6 100%);
       color: #fff;
-      font-size: 1.6rem;
+      font-size: 1.2rem;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(0, 149, 246, 0.35);
+    }
+    .top-actions .btn-share svg {
+      width: 24px;
+      height: 24px;
     }
     .top-actions button:disabled { opacity: 0.6; cursor: wait; }
 
@@ -450,6 +469,11 @@
 
     const $ = (id) => document.getElementById(id);
     const setStatus = (msg) => { $('estadoGlobal').textContent = msg; };
+
+    // Íconos de los botones
+    const ICON_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
+    const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg>';
+    const ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -623,9 +647,9 @@
               <span class="badge ${hoy ? 'ok' : ''}">${hoy ? 'Hoy' : 'Pendiente'}</span>
             </div>
             <div class="top-actions">
-              <button data-add="${emp.id}">+ Archivos</button>
-              <button class="btn-del" data-del-emp="${emp.id}">Quitar</button>
-              <button class="btn-share" data-share="${emp.id}">Compartir</button>
+              <button data-add="${emp.id}">${ICON_PLUS}<span>Archivos</span></button>
+              <button class="btn-del" data-del-emp="${emp.id}">${ICON_TRASH}<span>Quitar</span></button>
+              <button class="btn-share" data-share="${emp.id}">${ICON_SHARE}<span>Compartir</span></button>
             </div>
           </div>
           <div class="media-wrap">
