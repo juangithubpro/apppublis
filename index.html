@@ -44,8 +44,8 @@
       flex-shrink: 0;
     }
     .menu-btn {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg);
@@ -84,60 +84,54 @@
       text-overflow: ellipsis;
     }
     .counter-pill {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: var(--muted);
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 5px 10px;
+      padding: 5px 11px;
       flex-shrink: 0;
     }
 
-    /* Drawer lateral izquierdo */
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.42);
-      z-index: 40;
-      display: none;
-    }
-    .drawer-backdrop.open { display: block; }
-
+    /* Menú desplegable a pantalla completa */
     .drawer {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: min(82vw, 320px);
+      inset: 0;
+      width: 100vw;
       height: 100dvh;
       background: var(--bg);
-      border-right: 1px solid var(--border);
       z-index: 50;
       padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 14px;
       transform: translateX(-100%);
-      transition: transform 0.22s ease;
+      transition: transform 0.2s ease;
       overflow-y: auto;
+      visibility: hidden;
     }
-    .drawer.open { transform: translateX(0); }
+    .drawer.open {
+      transform: translateX(0);
+      visibility: visible;
+    }
 
     .drawer-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-bottom: 10px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
-    .drawer-head strong { font-size: 1.05rem; }
+    .drawer-head strong { font-size: 1.25rem; }
     .drawer-close {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
+      font-size: 1.1rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -147,11 +141,11 @@
     .drawer select {
       width: 100%;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       background: var(--surface);
       color: var(--text);
-      padding: 10px 12px;
-      font-size: 0.94rem;
+      padding: 13px 14px;
+      font-size: 1rem;
       outline: none;
     }
     .drawer input:focus,
@@ -163,43 +157,32 @@
 
     .drawer-btn-primary {
       width: 100%;
-      min-height: 44px;
+      min-height: 52px;
       border: 0;
-      border-radius: 10px;
+      border-radius: 12px;
       background: var(--ig-blue);
       color: #fff;
       font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-    .drawer-btn-secondary {
-      width: 100%;
-      min-height: 42px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--bg);
-      color: var(--text);
-      font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 1rem;
       cursor: pointer;
     }
 
     .form-box {
       display: none;
       flex-direction: column;
-      gap: 9px;
-      padding: 12px;
+      gap: 10px;
+      padding: 14px;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       background: var(--surface);
     }
     .form-box.open { display: flex; }
 
     .drawer-status {
-      font-size: 0.82rem;
+      font-size: 0.9rem;
       color: var(--muted);
       margin-top: auto;
-      padding-top: 8px;
+      padding-top: 12px;
       border-top: 1px solid var(--border);
     }
 
@@ -235,14 +218,14 @@
       overflow: hidden;
     }
 
-    /* Cabecera de empresa + botones arriba */
+    /* Cabecera de empresa + botones grandes arriba */
     .slide-header {
-      padding: 12px 14px 10px;
+      padding: 14px 14px 12px;
       border-bottom: 1px solid var(--border);
       background: var(--bg);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
       flex-shrink: 0;
     }
     .title-row {
@@ -253,7 +236,7 @@
     }
     .emp-title {
       margin: 0;
-      font-size: 1.35rem;
+      font-size: 1.45rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       overflow: hidden;
@@ -261,9 +244,9 @@
       white-space: nowrap;
     }
     .badge {
-      font-size: 0.74rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -278,18 +261,19 @@
 
     .top-actions {
       display: grid;
-      grid-template-columns: 1fr 1fr 1.2fr;
-      gap: 8px;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
     .top-actions button {
-      min-height: 44px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 700;
+      min-height: 58px;
+      border-radius: 12px;
+      font-size: 1.02rem;
+      font-weight: 800;
       cursor: pointer;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
+      letter-spacing: 0.01em;
     }
     .top-actions .btn-del {
       color: var(--danger);
@@ -297,9 +281,12 @@
       background: #fff5f5;
     }
     .top-actions .btn-share {
+      grid-column: 1 / -1;
+      min-height: 62px;
       border: 0;
       background: var(--ig-blue);
       color: #fff;
+      font-size: 1.08rem;
     }
     .top-actions button:disabled { opacity: 0.6; cursor: wait; }
 
@@ -343,8 +330,8 @@
       position: absolute;
       top: 6px;
       left: 6px;
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       margin: 0;
       accent-color: var(--ig-blue);
     }
@@ -352,13 +339,13 @@
       position: absolute;
       top: 6px;
       right: 6px;
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 999px;
       border: 0;
       background: rgba(15, 15, 15, 0.72);
       color: #fff;
-      font-size: 0.95rem;
+      font-size: 1rem;
       line-height: 1;
       cursor: pointer;
     }
@@ -368,9 +355,9 @@
       right: 5px;
       background: rgba(15, 15, 15, 0.72);
       color: #fff;
-      font-size: 0.66rem;
+      font-size: 0.68rem;
       font-weight: 700;
-      padding: 2px 6px;
+      padding: 2px 7px;
       border-radius: 6px;
     }
   </style>
@@ -384,11 +371,10 @@
     <div class="counter-pill" id="contadorSlide">0 / 0</div>
   </header>
 
-  <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <aside class="drawer" id="drawer">
+  <aside class="drawer" id="drawer" aria-hidden="true">
     <div class="drawer-head">
       <strong>Menú</strong>
-      <button class="drawer-close" id="btnCloseDrawer">✕</button>
+      <button class="drawer-close" id="btnCloseDrawer" aria-label="Cerrar menú">✕</button>
     </div>
 
     <input id="buscador" type="search" placeholder="Buscar empresa..." />
@@ -418,7 +404,7 @@
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
     const SUPABASE_URL = 'https://xffqanhpoeogizuimxae.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_olaR_9VnDVcyD09O6ucr7g_1DyYwo0P'; // sb_publishable_...
+    const SUPABASE_KEY = 'PEGA_AQUI_TU_PUBLISHABLE_KEY'; // sb_publishable_...
     const BUCKET = 'publicidades';
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -437,13 +423,19 @@
     document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
 
     const setDrawer = (open) => {
-      $('drawer').classList.toggle('open', open);
-      $('drawerBackdrop').classList.toggle('open', open);
+      const drawer = $('drawer');
+      drawer.classList.toggle('open', open);
+      drawer.setAttribute('aria-hidden', String(!open));
+      if (!open) {
+        const slider = $('listaEmpresas');
+        if (slider.children.length) {
+          slider.scrollTo({ left: indiceActual * slider.clientWidth, behavior: 'auto' });
+        }
+      }
     };
 
     $('btnOpenDrawer').onclick = () => setDrawer(true);
     $('btnCloseDrawer').onclick = () => setDrawer(false);
-    $('drawerBackdrop').onclick = () => setDrawer(false);
 
     $('btnToggleForm').onclick = () => {
       $('formPanel').classList.toggle('open');
@@ -713,6 +705,7 @@
   </script>
 </body>
 </html>
+
 
 
 
