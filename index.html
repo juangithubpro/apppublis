@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual" />
   <title>AppPublis</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#ffffff" />
@@ -25,28 +25,35 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100dvh;
+      height: 100%;
       overflow: hidden;
       background: var(--bg);
       color: var(--text);
       touch-action: manipulation;
     }
+    /* Body fijo: no se mueve ni se deforma al abrir/cerrar el menú o el teclado */
+    body {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+    }
 
-    /* Top bar más grande tipo Instagram */
+    /* Top bar grande */
     .topbar {
-      height: 68px;
+      height: 88px;
       padding: 0 14px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       background: var(--bg);
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
     }
     .menu-btn {
-      width: 52px;
-      height: 52px;
-      border-radius: 12px;
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
@@ -59,10 +66,10 @@
     .menu-btn span::before,
     .menu-btn span::after {
       display: block;
-      width: 22px;
-      height: 2.5px;
+      width: 30px;
+      height: 3.5px;
       background: var(--text);
-      border-radius: 2px;
+      border-radius: 3px;
       position: relative;
     }
     .menu-btn span::before,
@@ -71,11 +78,11 @@
       position: absolute;
       left: 0;
     }
-    .menu-btn span::before { top: -7px; }
-    .menu-btn span::after { top: 7px; }
+    .menu-btn span::before { top: -10px; }
+    .menu-btn span::after { top: 10px; }
 
     .brand-title {
-      font-size: 1.55rem;
+      font-size: 1.8rem;
       font-weight: 800;
       letter-spacing: -0.03em;
       flex: 1;
@@ -84,13 +91,13 @@
       text-overflow: ellipsis;
     }
     .counter-pill {
-      font-size: 0.9rem;
+      font-size: 1.05rem;
       font-weight: 700;
       color: var(--muted);
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 7px 13px;
+      padding: 9px 16px;
       flex-shrink: 0;
     }
 
@@ -98,40 +105,41 @@
     .drawer {
       position: fixed;
       inset: 0;
-      width: 100vw;
-      height: 100dvh;
       background: var(--bg);
       z-index: 50;
       padding: 18px 16px 24px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
       transform: translateX(-100%);
-      transition: transform 0.2s ease;
+      transition: transform 0.2s ease, visibility 0s linear 0.2s;
       overflow-y: auto;
       visibility: hidden;
+      overscroll-behavior: contain;
     }
     .drawer.open {
       transform: translateX(0);
       visibility: visible;
+      transition: transform 0.2s ease, visibility 0s;
     }
 
     .drawer-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-bottom: 12px;
+      padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
     }
-    .drawer-head strong { font-size: 1.45rem; }
+    .drawer-head strong { font-size: 1.9rem; }
     .drawer-close {
-      width: 52px;
-      height: 52px;
-      border-radius: 12px;
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 1.25rem;
+      font-size: 1.6rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -141,12 +149,16 @@
     .drawer select {
       width: 100%;
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       background: var(--surface);
       color: var(--text);
-      padding: 16px;
-      font-size: 1.08rem;
+      padding: 20px 18px;
+      font-size: 1.3rem;
       outline: none;
+      flex-shrink: 0;
+    }
+    .drawer #buscador {
+      min-height: 76px;
     }
     .drawer input:focus,
     .drawer textarea:focus,
@@ -157,38 +169,56 @@
 
     .drawer-btn-primary {
       width: 100%;
-      min-height: 68px;
+      min-height: 92px;
       border: 0;
-      border-radius: 14px;
+      border-radius: 16px;
       background: var(--ig-blue);
       color: #fff;
       font-weight: 800;
-      font-size: 1.15rem;
+      font-size: 1.4rem;
       cursor: pointer;
+      flex-shrink: 0;
     }
+    .drawer-btn-primary:disabled { opacity: 0.6; cursor: wait; }
 
+    /* El formulario aparece aquí mismo y ocupa el espacio libre */
     .form-box {
       display: none;
+      flex: 1;
+      min-height: 0;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
       padding: 16px;
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       background: var(--surface);
     }
     .form-box.open { display: flex; }
+    .form-box textarea {
+      flex: 1;
+      min-height: 130px;
+      resize: none;
+    }
+    .form-box input[type="file"] {
+      padding: 22px 16px;
+    }
+    .form-box .drawer-btn-primary {
+      min-height: 88px;
+    }
 
     .drawer-status {
-      font-size: 0.95rem;
+      font-size: 1.05rem;
       color: var(--muted);
       margin-top: auto;
       padding-top: 12px;
       border-top: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
     /* Contenedor principal full screen */
     .app {
-      height: calc(100dvh - 68px);
+      flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -196,6 +226,7 @@
 
     .slider {
       flex: 1;
+      min-height: 0;
       width: 100%;
       display: flex;
       overflow-x: auto;
@@ -218,25 +249,27 @@
       overflow: hidden;
     }
 
-    /* Cabecera de empresa + botones grandes arriba */
+    /* Cabecera: ocupa el espacio libre con botones enormes */
     .slide-header {
+      flex: 0 0 42%;
+      min-height: 0;
       padding: 14px 14px 16px;
       border-bottom: 1px solid var(--border);
       background: var(--bg);
       display: flex;
       flex-direction: column;
       gap: 12px;
-      flex-shrink: 0;
     }
     .title-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      flex-shrink: 0;
     }
     .emp-title {
       margin: 0;
-      font-size: 1.65rem;
+      font-size: 1.9rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       overflow: hidden;
@@ -244,9 +277,9 @@
       white-space: nowrap;
     }
     .badge {
-      font-size: 0.82rem;
+      font-size: 0.95rem;
       font-weight: 700;
-      padding: 6px 12px;
+      padding: 7px 14px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -260,14 +293,17 @@
     }
 
     .top-actions {
+      flex: 1;
+      min-height: 0;
       display: grid;
       grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1.25fr;
       gap: 12px;
     }
     .top-actions button {
-      min-height: 68px;
-      border-radius: 14px;
-      font-size: 1.12rem;
+      min-height: 0;
+      border-radius: 18px;
+      font-size: 1.4rem;
       font-weight: 800;
       cursor: pointer;
       border: 1px solid var(--border);
@@ -282,21 +318,20 @@
     }
     .top-actions .btn-share {
       grid-column: 1 / -1;
-      min-height: 76px;
       border: 0;
       background: var(--ig-blue);
       color: #fff;
-      font-size: 1.22rem;
+      font-size: 1.6rem;
     }
     .top-actions button:disabled { opacity: 0.6; cursor: wait; }
 
-    /* Grilla centrada de archivos */
+    /* Grilla de archivos debajo de los botones */
     .media-wrap {
       flex: 1;
       min-height: 0;
-      padding: 12px;
+      padding: 10px 12px;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
       overflow: hidden;
     }
@@ -307,7 +342,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 4px;
-      align-content: center;
+      align-content: start;
     }
     .media-item {
       position: relative;
@@ -330,8 +365,8 @@
       position: absolute;
       top: 6px;
       left: 6px;
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       margin: 0;
       accent-color: var(--ig-blue);
     }
@@ -339,13 +374,13 @@
       position: absolute;
       top: 6px;
       right: 6px;
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 999px;
       border: 0;
       background: rgba(15, 15, 15, 0.72);
       color: #fff;
-      font-size: 1rem;
+      font-size: 1.05rem;
       line-height: 1;
       cursor: pointer;
     }
@@ -422,16 +457,12 @@
 
     document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
 
+    // Abrir/cerrar menú: NO se toca el scroll de la pantalla de abajo,
+    // así al cerrar queda exactamente igual.
     const setDrawer = (open) => {
       const drawer = $('drawer');
       drawer.classList.toggle('open', open);
       drawer.setAttribute('aria-hidden', String(!open));
-      if (!open) {
-        const slider = $('listaEmpresas');
-        if (slider.children.length) {
-          slider.scrollTo({ left: indiceActual * slider.clientWidth, behavior: 'auto' });
-        }
-      }
     };
 
     $('btnOpenDrawer').onclick = () => setDrawer(true);
@@ -566,6 +597,13 @@
       const q = $('buscador').value.trim().toLowerCase();
       const lista = empresasCache.filter((e) => e.nombre.toLowerCase().includes(q));
       const cont = $('listaEmpresas');
+
+      // Guardar el scroll de cada grilla para que no salte al re-renderizar
+      const gridScroll = new Map();
+      cont.querySelectorAll('.media-grid').forEach((g) => {
+        gridScroll.set(g.dataset.empGrid, g.scrollTop);
+      });
+
       cont.innerHTML = '';
 
       if (indiceActual >= lista.length) indiceActual = Math.max(0, lista.length - 1);
@@ -591,7 +629,7 @@
             </div>
           </div>
           <div class="media-wrap">
-            <div class="media-grid">
+            <div class="media-grid" data-emp-grid="${emp.id}">
               ${emp.archivos.map((a) => {
                 const checked = selSet.has(a.id) ? 'checked' : '';
                 const media = a.tipo === 'video'
@@ -655,9 +693,15 @@
         btn.onclick = () => compartirEmpresa(btn.dataset.share, btn);
       });
 
+      // Restaurar posiciones sin animación
+      cont.querySelectorAll('.media-grid').forEach((g) => {
+        const st = gridScroll.get(g.dataset.empGrid);
+        if (st) g.scrollTop = st;
+      });
+
       const slider = $('listaEmpresas');
       if (slider.children.length) {
-        slider.scrollTo({ left: indiceActual * slider.clientWidth, behavior: 'auto' });
+        slider.scrollTo({ left: indiceActual * slider.clientWidth, behavior: 'instant' });
       }
     }
 
