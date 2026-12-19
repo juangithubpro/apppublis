@@ -32,23 +32,23 @@
       touch-action: manipulation;
     }
 
-    /* Top bar tipo Instagram */
+    /* Top bar más grande tipo Instagram */
     .topbar {
-      height: 56px;
-      padding: 0 12px;
+      height: 68px;
+      padding: 0 14px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       background: var(--bg);
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
     }
     .menu-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 8px;
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--surface);
       color: var(--text);
       display: grid;
       place-items: center;
@@ -59,8 +59,8 @@
     .menu-btn span::before,
     .menu-btn span::after {
       display: block;
-      width: 18px;
-      height: 2px;
+      width: 22px;
+      height: 2.5px;
       background: var(--text);
       border-radius: 2px;
       position: relative;
@@ -71,11 +71,11 @@
       position: absolute;
       left: 0;
     }
-    .menu-btn span::before { top: -6px; }
-    .menu-btn span::after { top: 6px; }
+    .menu-btn span::before { top: -7px; }
+    .menu-btn span::after { top: 7px; }
 
     .brand-title {
-      font-size: 1.25rem;
+      font-size: 1.55rem;
       font-weight: 800;
       letter-spacing: -0.03em;
       flex: 1;
@@ -84,13 +84,13 @@
       text-overflow: ellipsis;
     }
     .counter-pill {
-      font-size: 0.82rem;
+      font-size: 0.9rem;
       font-weight: 700;
       color: var(--muted);
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 5px 11px;
+      padding: 7px 13px;
       flex-shrink: 0;
     }
 
@@ -102,7 +102,7 @@
       height: 100dvh;
       background: var(--bg);
       z-index: 50;
-      padding: 16px;
+      padding: 18px 16px 24px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -123,15 +123,15 @@
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
-    .drawer-head strong { font-size: 1.25rem; }
+    .drawer-head strong { font-size: 1.45rem; }
     .drawer-close {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 1.1rem;
+      font-size: 1.25rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -141,11 +141,11 @@
     .drawer select {
       width: 100%;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       background: var(--surface);
       color: var(--text);
-      padding: 13px 14px;
-      font-size: 1rem;
+      padding: 16px;
+      font-size: 1.08rem;
       outline: none;
     }
     .drawer input:focus,
@@ -157,29 +157,29 @@
 
     .drawer-btn-primary {
       width: 100%;
-      min-height: 52px;
+      min-height: 68px;
       border: 0;
-      border-radius: 12px;
+      border-radius: 14px;
       background: var(--ig-blue);
       color: #fff;
-      font-weight: 700;
-      font-size: 1rem;
+      font-weight: 800;
+      font-size: 1.15rem;
       cursor: pointer;
     }
 
     .form-box {
       display: none;
       flex-direction: column;
-      gap: 10px;
-      padding: 14px;
+      gap: 12px;
+      padding: 16px;
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       background: var(--surface);
     }
     .form-box.open { display: flex; }
 
     .drawer-status {
-      font-size: 0.9rem;
+      font-size: 0.95rem;
       color: var(--muted);
       margin-top: auto;
       padding-top: 12px;
@@ -188,7 +188,7 @@
 
     /* Contenedor principal full screen */
     .app {
-      height: calc(100dvh - 56px);
+      height: calc(100dvh - 68px);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -220,7 +220,7 @@
 
     /* Cabecera de empresa + botones grandes arriba */
     .slide-header {
-      padding: 14px 14px 12px;
+      padding: 14px 14px 16px;
       border-bottom: 1px solid var(--border);
       background: var(--bg);
       display: flex;
@@ -236,7 +236,7 @@
     }
     .emp-title {
       margin: 0;
-      font-size: 1.45rem;
+      font-size: 1.65rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       overflow: hidden;
@@ -244,9 +244,9 @@
       white-space: nowrap;
     }
     .badge {
-      font-size: 0.78rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      padding: 5px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -262,16 +262,16 @@
     .top-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 12px;
     }
     .top-actions button {
-      min-height: 58px;
-      border-radius: 12px;
-      font-size: 1.02rem;
+      min-height: 68px;
+      border-radius: 14px;
+      font-size: 1.12rem;
       font-weight: 800;
       cursor: pointer;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--surface);
       color: var(--text);
       letter-spacing: 0.01em;
     }
@@ -282,11 +282,11 @@
     }
     .top-actions .btn-share {
       grid-column: 1 / -1;
-      min-height: 62px;
+      min-height: 76px;
       border: 0;
       background: var(--ig-blue);
       color: #fff;
-      font-size: 1.08rem;
+      font-size: 1.22rem;
     }
     .top-actions button:disabled { opacity: 0.6; cursor: wait; }
 
@@ -294,7 +294,7 @@
     .media-wrap {
       flex: 1;
       min-height: 0;
-      padding: 10px 12px 14px;
+      padding: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -306,7 +306,7 @@
       overflow-y: auto;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 3px;
+      gap: 4px;
       align-content: center;
     }
     .media-item {
@@ -339,8 +339,8 @@
       position: absolute;
       top: 6px;
       right: 6px;
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 999px;
       border: 0;
       background: rgba(15, 15, 15, 0.72);
@@ -355,7 +355,7 @@
       right: 5px;
       background: rgba(15, 15, 15, 0.72);
       color: #fff;
-      font-size: 0.68rem;
+      font-size: 0.7rem;
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 6px;
@@ -438,7 +438,11 @@
     $('btnCloseDrawer').onclick = () => setDrawer(false);
 
     $('btnToggleForm').onclick = () => {
-      $('formPanel').classList.toggle('open');
+      const panel = $('formPanel');
+      panel.classList.toggle('open');
+      if (panel.classList.contains('open')) {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     };
 
     $('buscador').oninput = () => {
