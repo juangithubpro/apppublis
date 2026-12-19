@@ -181,6 +181,60 @@
     }
     .drawer-btn-primary:disabled { opacity: 0.6; cursor: wait; }
 
+    .drawer-btn-secondary {
+      width: 100%;
+      min-height: 76px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1.25rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .order-box {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .order-box.open { display: flex; }
+    .order-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .order-item span {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .order-item button {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .order-item button:disabled { opacity: 0.35; cursor: default; }
+
     /* El formulario aparece aquí mismo y ocupa el espacio libre */
     .form-box {
       display: none;
@@ -431,6 +485,10 @@
       <button class="drawer-btn-primary" id="btnGuardarEmp">Guardar</button>
     </section>
 
+    <button class="drawer-btn-secondary" id="btnToggleOrder">Ordenar empresas</button>
+
+    <section class="order-box" id="orderPanel"></section>
+
     <div class="drawer-status" id="estadoGlobal">Cargando...</div>
   </aside>
 
@@ -445,6 +503,7 @@
     const SUPABASE_URL = 'https://xffqanhpoeogizuimxae.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_olaR_9VnDVcyD09O6ucr7g_1DyYwo0P'; // sb_publishable_...
     const BUCKET = 'publicidades';
+    const ORDER_KEY = 'apppublis_orden_empresas';
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
     const seleccion = new Map();
@@ -466,6 +525,61 @@
 
     document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
 
+    function leerOrdenLocal() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]');
+        return Array.isArray(raw) ? raw : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function guardarOrdenLocal(ids) {
+      localStorage.setItem(ORDER_KEY, JSON.stringify(ids));
+    }
+
+    function aplicarOrdenLocal(lista) {
+      const orden = leerOrdenLocal();
+      const pos = new Map(orden.map((id, i) => [String(id), i]));
+      return [...lista].sort((a, b) => {
+        const ia = pos.has(String(a.id)) ? pos.get(String(a.id)) : Number.MAX_SAFE_INTEGER;
+        const ib = pos.has(String(b.id)) ? pos.get(String(b.id)) : Number.MAX_SAFE_INTEGER;
+        if (ia !== ib) return ia - ib;
+        return String(a.id).localeCompare(String(b.id), undefined, { numeric: true });
+      });
+    }
+
+    function moverEmpresa(empId, delta) {
+      const ordenActual = aplicarOrdenLocal(empresasCache).map((e) => e.id);
+      const idx = ordenActual.findIndex((id) => String(id) === String(empId));
+      const nuevoIdx = idx + delta;
+      if (idx < 0 || nuevoIdx < 0 || nuevoIdx >= ordenActual.length) return;
+      [ordenActual[idx], ordenActual[nuevoIdx]] = [ordenActual[nuevoIdx], ordenActual[idx]];
+      guardarOrdenLocal(ordenActual);
+      empresasCache = aplicarOrdenLocal(empresasCache);
+      renderOrdenPanel();
+      render();
+    }
+
+    function renderOrdenPanel() {
+      const panel = $('orderPanel');
+      const ordenadas = aplicarOrdenLocal(empresasCache);
+      panel.innerHTML = ordenadas.map((emp, i) => `
+        <div class="order-item">
+          <span>${i + 1}. ${escapeHtml(emp.nombre)}</span>
+          <button type="button" data-move-up="${emp.id}" ${i === 0 ? 'disabled' : ''}>▲</button>
+          <button type="button" data-move-down="${emp.id}" ${i === ordenadas.length - 1 ? 'disabled' : ''}>▼</button>
+        </div>
+      `).join('');
+
+      panel.querySelectorAll('[data-move-up]').forEach((b) => {
+        b.onclick = () => moverEmpresa(b.dataset.moveUp, -1);
+      });
+      panel.querySelectorAll('[data-move-down]').forEach((b) => {
+        b.onclick = () => moverEmpresa(b.dataset.moveDown, 1);
+      });
+    }
+
     // Abrir/cerrar menú: NO se toca el scroll de la pantalla de abajo,
     // así al cerrar queda exactamente igual.
     const setDrawer = (open) => {
@@ -483,6 +597,12 @@
       if (panel.classList.contains('open')) {
         panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
+    };
+
+    $('btnToggleOrder').onclick = () => {
+      const panel = $('orderPanel');
+      panel.classList.toggle('open');
+      if (panel.classList.contains('open')) renderOrdenPanel();
     };
 
     $('buscador').oninput = () => {
@@ -590,14 +710,17 @@
         if (!porEmp.has(a.empresa_id)) porEmp.set(a.empresa_id, []);
         porEmp.get(a.empresa_id).push(a);
       }
-      empresasCache = (emps || []).map((e) => ({ ...e, archivos: porEmp.get(e.id) || [] }));
+      empresasCache = aplicarOrdenLocal(
+        (emps || []).map((e) => ({ ...e, archivos: porEmp.get(e.id) || [] }))
+      );
       setStatus(`${empresasCache.length} empresas cargadas.`);
+      if ($('orderPanel').classList.contains('open')) renderOrdenPanel();
       render();
     }
 
     function render() {
       const q = $('buscador').value.trim().toLowerCase();
-      const lista = empresasCache.filter((e) => e.nombre.toLowerCase().includes(q));
+      const lista = aplicarOrdenLocal(empresasCache).filter((e) => e.nombre.toLowerCase().includes(q));
       const cont = $('listaEmpresas');
 
       // Guardar el scroll de cada grilla para que no salte al re-renderizar
@@ -748,7 +871,3 @@
   </script>
 </body>
 </html>
-
-
-
-
