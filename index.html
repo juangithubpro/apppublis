@@ -205,10 +205,21 @@
       flex-shrink: 0;
     }
     .order-box.open { display: flex; }
+    .order-apply-btn {
+      width: 100%;
+      min-height: 68px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--ig-blue);
+      color: #fff;
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
     .order-item {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -216,24 +227,25 @@
       font-size: 1.05rem;
       font-weight: 700;
     }
+    .order-num {
+      width: 74px;
+      height: 50px;
+      padding: 0 8px !important;
+      border-radius: 10px !important;
+      border: 1px solid var(--border) !important;
+      background: var(--surface) !important;
+      color: var(--text) !important;
+      font-size: 1.15rem !important;
+      font-weight: 800 !important;
+      text-align: center;
+      flex-shrink: 0;
+    }
     .order-item span {
       flex: 1;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .order-item button {
-      width: 48px;
-      height: 48px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 1.1rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .order-item button:disabled { opacity: 0.35; cursor: default; }
 
     /* El formulario aparece aquí mismo y ocupa el espacio libre */
     .form-box {
@@ -512,11 +524,11 @@
     let empresasCache = [];
     let indiceActual = 0;
     let empresaDestinoUpload = null;
+    let ordenPendienteGuardar = false;
 
     const $ = (id) => document.getElementById(id);
     const setStatus = (msg) => { $('estadoGlobal').textContent = msg; };
 
-    // Íconos de los botones
     const ICON_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
     const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg>';
     const ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
@@ -569,11 +581,15 @@
     }
 
     function leerOrdenLocal() {
+      if (Array.isArray(catalogo.ordenIds) && catalogo.ordenIds.length) {
+        return catalogo.ordenIds;
+      }
       try {
         const raw = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]');
-        if (Array.isArray(raw) && raw.length) return raw;
-      } catch {}
-      return Array.isArray(catalogo.ordenIds) ? catalogo.ordenIds : [];
+        return Array.isArray(raw) ? raw : [];
+      } catch {
+        return [];
+      }
     }
 
     function guardarOrdenLocal(ids) {
@@ -592,36 +608,87 @@
       });
     }
 
-    async function moverEmpresa(empId, delta) {
-      const ordenActual = aplicarOrdenLocal(empresasCache).map((e) => e.id);
-      const idx = ordenActual.findIndex((id) => String(id) === String(empId));
-      const nuevoIdx = idx + delta;
-      if (idx < 0 || nuevoIdx < 0 || nuevoIdx >= ordenActual.length) return;
-      [ordenActual[idx], ordenActual[nuevoIdx]] = [ordenActual[nuevoIdx], ordenActual[idx]];
-      guardarOrdenLocal(ordenActual);
-      if (rootDirHandle) await guardarCatalogo().catch(() => {});
-      empresasCache = aplicarOrdenLocal(empresasCache);
-      renderOrdenPanel();
-      await render();
+    function normalizarOrdenIds(lista, idsPreferidos = []) {
+      const mapa = new Map(lista.map((e) => [String(e.id), e]));
+      const resultado = [];
+      const vistos = new Set();
+      for (const id of idsPreferidos) {
+        const key = String(id);
+        if (mapa.has(key) && !vistos.has(key)) {
+          vistos.add(key);
+          resultado.push(key);
+        }
+      }
+      for (const e of lista) {
+        const key = String(e.id);
+        if (!vistos.has(key)) {
+          vistos.add(key);
+          resultado.push(key);
+        }
+      }
+      return resultado;
     }
 
     function renderOrdenPanel() {
       const panel = $('orderPanel');
       const ordenadas = aplicarOrdenLocal(empresasCache);
-      panel.innerHTML = ordenadas.map((emp, i) => `
-        <div class="order-item">
-          <span>${i + 1}. ${escapeHtml(emp.nombre)}</span>
-          <button type="button" data-move-up="${emp.id}" ${i === 0 ? 'disabled' : ''}>▲</button>
-          <button type="button" data-move-down="${emp.id}" ${i === ordenadas.length - 1 ? 'disabled' : ''}>▼</button>
-        </div>
-      `).join('');
+      panel.innerHTML = `
+        <button type="button" class="order-apply-btn" id="btnAplicarOrdenNum">Aplicar orden</button>
+        ${ordenadas.map((emp, i) => `
+          <div class="order-item">
+            <input
+              type="number"
+              class="order-num"
+              min="1"
+              max="${ordenadas.length}"
+              data-order-id="${emp.id}"
+              value="${i + 1}"
+              inputmode="numeric"
+            />
+            <span>${escapeHtml(emp.nombre)}</span>
+          </div>
+        `).join('')}
+      `;
+      $('btnAplicarOrdenNum').onclick = aplicarOrdenDesdeInputs;
+    }
 
-      panel.querySelectorAll('[data-move-up]').forEach((b) => {
-        b.onclick = () => moverEmpresa(b.dataset.moveUp, -1);
+    async function aplicarOrdenDesdeInputs() {
+      const panel = $('orderPanel');
+      const btn = $('btnAplicarOrdenNum');
+      const inputs = Array.from(panel.querySelectorAll('[data-order-id]'));
+      const actuales = aplicarOrdenLocal(empresasCache);
+
+      const entradas = inputs.map((inp, idx) => {
+        const raw = parseInt(inp.value, 10);
+        const pos = Number.isFinite(raw) && raw > 0 ? raw : idx + 1;
+        return { id: String(inp.dataset.orderId), pos, idxOriginal: idx };
       });
-      panel.querySelectorAll('[data-move-down]').forEach((b) => {
-        b.onclick = () => moverEmpresa(b.dataset.moveDown, 1);
-      });
+
+      entradas.sort((a, b) => (a.pos - b.pos) || (a.idxOriginal - b.idxOriginal));
+      const nuevoOrden = normalizarOrdenIds(actuales, entradas.map((x) => x.id));
+
+      guardarOrdenLocal(nuevoOrden);
+      empresasCache = aplicarOrdenLocal(empresasCache);
+      renderOrdenPanel();
+      ordenPendienteGuardar = true;
+      indiceActual = 0;
+
+      if (btn) btn.disabled = true;
+      try {
+        if (rootDirHandle) {
+          setStatus('Guardando orden en catalogo.json...');
+          await guardarCatalogo();
+          ordenPendienteGuardar = false;
+          setStatus('Orden aplicado y guardado en catalogo.json.');
+        } else {
+          setStatus('Orden aplicado en el navegador.');
+        }
+      } catch {
+        setStatus('Orden aplicado (pendiente guardar en SD).');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+      await render();
     }
 
     async function leerCatalogo() {
@@ -670,8 +737,6 @@
       }
     }
 
-    // Abrir/cerrar menú: NO se toca el scroll de la pantalla de abajo,
-    // así al cerrar queda exactamente igual.
     const setDrawer = (open) => {
       const drawer = $('drawer');
       drawer.classList.toggle('open', open);
@@ -679,7 +744,13 @@
     };
 
     $('btnOpenDrawer').onclick = () => setDrawer(true);
-    $('btnCloseDrawer').onclick = () => setDrawer(false);
+    $('btnCloseDrawer').onclick = async () => {
+      setDrawer(false);
+      if (ordenPendienteGuardar && rootDirHandle) {
+        await guardarCatalogo().catch(() => {});
+        ordenPendienteGuardar = false;
+      }
+    };
 
     $('btnElegirCarpeta').onclick = async () => {
       try {
@@ -828,8 +899,13 @@
 
       setStatus('Cargando desde SD...');
       catalogo = await leerCatalogo();
-      if (catalogo.ordenIds?.length && !localStorage.getItem(ORDER_KEY)) {
+      if (catalogo.ordenIds?.length) {
         localStorage.setItem(ORDER_KEY, JSON.stringify(catalogo.ordenIds));
+      } else {
+        try {
+          const localOrd = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]');
+          if (Array.isArray(localOrd) && localOrd.length) catalogo.ordenIds = localOrd;
+        } catch {}
       }
       empresasCache = aplicarOrdenLocal(catalogo.empresas);
       setStatus(`${empresasCache.length} empresas cargadas (${rootDirHandle.name}).`);
@@ -842,7 +918,6 @@
       const lista = aplicarOrdenLocal(empresasCache).filter((e) => e.nombre.toLowerCase().includes(q));
       const cont = $('listaEmpresas');
 
-      // Guardar el scroll de cada grilla para que no salte al re-renderizar
       const gridScroll = new Map();
       cont.querySelectorAll('.media-grid').forEach((g) => {
         gridScroll.set(g.dataset.empGrid, g.scrollTop);
@@ -971,7 +1046,6 @@
         btn.onclick = () => compartirEmpresa(btn.dataset.share, btn);
       });
 
-      // Restaurar posiciones sin animación
       cont.querySelectorAll('.media-grid').forEach((g) => {
         const st = gridScroll.get(g.dataset.empGrid);
         if (st) g.scrollTop = st;
