@@ -218,17 +218,19 @@
     }
     .order-item {
       display: flex;
+      flex-direction: row;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 12px;
       background: var(--bg);
-      font-size: 1.05rem;
+      font-size: 1.1rem;
       font-weight: 700;
     }
     .order-num {
-      width: 74px;
+      flex: 0 0 84px !important;
+      width: 84px !important;
       height: 50px;
       padding: 0 8px !important;
       border-radius: 10px !important;
@@ -241,7 +243,11 @@
       flex-shrink: 0;
     }
     .order-item span {
-      flex: 1;
+      flex: 1 1 auto !important;
+      min-width: 0;
+      display: block !important;
+      text-align: left;
+      color: var(--text);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -645,7 +651,7 @@
               value="${i + 1}"
               inputmode="numeric"
             />
-            <span>${escapeHtml(emp.nombre)}</span>
+            <span>${escapeHtml(emp.nombre || emp.name || emp.titulo || ('Empresa ' + emp.id))}</span>
           </div>
         `).join('')}
       `;
