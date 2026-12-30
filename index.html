@@ -202,53 +202,35 @@
       flex-shrink: 0;
     }
     .order-box.open { display: flex; }
-    .order-apply-btn {
-      width: 100%;
-      min-height: 68px;
-      border: 0;
-      border-radius: 14px;
-      background: var(--ig-blue);
-      color: #fff;
-      font-size: 1.2rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
     .order-item {
       display: flex;
-      flex-direction: row;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 12px;
       background: var(--bg);
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 700;
     }
-    .order-num {
-      flex: 0 0 84px !important;
-      width: 84px !important;
-      height: 50px;
-      padding: 0 8px !important;
-      border-radius: 10px !important;
-      border: 1px solid var(--border) !important;
-      background: var(--surface) !important;
-      color: var(--text) !important;
-      font-size: 1.15rem !important;
-      font-weight: 800 !important;
-      text-align: center;
-      flex-shrink: 0;
-    }
     .order-item span {
-      flex: 1 1 auto !important;
-      min-width: 0;
-      display: block !important;
-      text-align: left;
-      color: var(--text);
+      flex: 1;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    .order-item button {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .order-item button:disabled { opacity: 0.35; cursor: default; }
 
     .form-box {
       display: none;
@@ -480,8 +462,6 @@
       <button class="drawer-close" id="btnCloseDrawer" aria-label="Cerrar menú">✕</button>
     </div>
 
-    <button class="drawer-btn-secondary" id="btnElegirCarpeta">Carpeta memoria SD</button>
-
     <input id="buscador" type="search" placeholder="Buscar empresa..." />
 
     <button class="drawer-btn-primary" id="btnToggleForm">+ Agregar publicidad</button>
@@ -501,7 +481,7 @@
 
     <section class="order-box" id="orderPanel"></section>
 
-    <div class="drawer-status" id="estadoGlobal">Elegí tu carpeta en la memoria SD...</div>
+    <div class="drawer-status" id="estadoGlobal">Cargando...</div>
   </aside>
 
   <div class="app">
@@ -510,20 +490,18 @@
   </div>
 
   <script type="module">
-    const ORDER_KEY = 'apppublis_orden_empresas';
-    const CATALOG_FILE = 'catalogo.json';
-    const DB_NAME = 'apppublis_fs_db';
-    const STORE_NAME = 'handles';
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
+    const SUPABASE_URL = 'https://xffqanhpoeogizuimxae.supabase.co';
+    const SUPABASE_KEY = 'PEGA_TU_KEY_AQUI'; // sb_publishable_... o anon key
+    const BUCKET = 'publicidades';
+    const ORDER_KEY = 'apppublis_orden_empresas';
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
     const seleccion = new Map();
-    const objectUrls = new Map();
-    const preparedFilesCache = new Map();
-    let rootDirHandle = null;
-    let catalogo = { empresas: [], ordenIds: [] };
     let empresasCache = [];
     let indiceActual = 0;
     let empresaDestinoUpload = null;
-    let ordenPendienteGuardar = false;
 
     const $ = (id) => document.getElementById(id);
     const setStatus = (msg) => { $('estadoGlobal').textContent = msg; };
@@ -538,51 +516,7 @@
 
     document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
 
-    function openDb() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME);
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-    async function guardarHandleEnIdb(handle) {
-      const db = await openDb();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).put(handle, 'rootDir');
-        tx.oncomplete = resolve;
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-    async function leerHandleDeIdb() {
-      const db = await openDb();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const req = tx.objectStore(STORE_NAME).get('rootDir');
-        req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => reject(req.error);
-      });
-    }
-    async function asegurarPermiso(handle, mode = 'readwrite') {
-      if (!handle) return false;
-      const opts = { mode };
-      if ((await handle.queryPermission(opts)) === 'granted') return true;
-      return (await handle.requestPermission(opts)) === 'granted';
-    }
-
-    function slugCarpeta(nombre, id) {
-      const limpio = String(nombre || 'empresa')
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-zA-Z0-9_-]+/g, '_')
-        .replace(/^_+|_+$/g, '').slice(0, 40);
-      return `${limpio || 'empresa'}_${id}`;
-    }
-
     function leerOrdenLocal() {
-      if (Array.isArray(catalogo.ordenIds) && catalogo.ordenIds.length) {
-        return catalogo.ordenIds;
-      }
       try {
         const raw = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]');
         return Array.isArray(raw) ? raw : [];
@@ -593,7 +527,6 @@
 
     function guardarOrdenLocal(ids) {
       localStorage.setItem(ORDER_KEY, JSON.stringify(ids));
-      catalogo.ordenIds = ids;
     }
 
     function aplicarOrdenLocal(lista) {
@@ -607,166 +540,35 @@
       });
     }
 
-    function normalizarOrdenIds(lista, idsPreferidos = []) {
-      const mapa = new Map(lista.map((e) => [String(e.id), e]));
-      const resultado = [];
-      const vistos = new Set();
-      for (const id of idsPreferidos) {
-        const key = String(id);
-        if (mapa.has(key) && !vistos.has(key)) {
-          vistos.add(key);
-          resultado.push(key);
-        }
-      }
-      for (const e of lista) {
-        const key = String(e.id);
-        if (!vistos.has(key)) {
-          vistos.add(key);
-          resultado.push(key);
-        }
-      }
-      return resultado;
+    function moverEmpresa(empId, delta) {
+      const ordenActual = aplicarOrdenLocal(empresasCache).map((e) => e.id);
+      const idx = ordenActual.findIndex((id) => String(id) === String(empId));
+      const nuevoIdx = idx + delta;
+      if (idx < 0 || nuevoIdx < 0 || nuevoIdx >= ordenActual.length) return;
+      [ordenActual[idx], ordenActual[nuevoIdx]] = [ordenActual[nuevoIdx], ordenActual[idx]];
+      guardarOrdenLocal(ordenActual);
+      empresasCache = aplicarOrdenLocal(empresasCache);
+      renderOrdenPanel();
+      render();
     }
 
     function renderOrdenPanel() {
       const panel = $('orderPanel');
       const ordenadas = aplicarOrdenLocal(empresasCache);
-      panel.innerHTML = `
-        <button type="button" class="order-apply-btn" id="btnAplicarOrdenNum">Aplicar orden</button>
-        ${ordenadas.map((emp, i) => `
-          <div class="order-item">
-            <input
-              type="number"
-              class="order-num"
-              min="1"
-              max="${ordenadas.length}"
-              data-order-id="${emp.id}"
-              value="${i + 1}"
-              inputmode="numeric"
-            />
-            <span>${escapeHtml(emp.nombre || emp.name || emp.titulo || ('Empresa ' + emp.id))}</span>
-          </div>
-        `).join('')}
-      `;
-      $('btnAplicarOrdenNum').onclick = aplicarOrdenDesdeInputs;
-    }
+      panel.innerHTML = ordenadas.map((emp, i) => `
+        <div class="order-item">
+          <span>${i + 1}. ${escapeHtml(emp.nombre)}</span>
+          <button type="button" data-move-up="${emp.id}" ${i === 0 ? 'disabled' : ''}>▲</button>
+          <button type="button" data-move-down="${emp.id}" ${i === ordenadas.length - 1 ? 'disabled' : ''}>▼</button>
+        </div>
+      `).join('');
 
-    async function aplicarOrdenDesdeInputs() {
-      const panel = $('orderPanel');
-      const btn = $('btnAplicarOrdenNum');
-      const inputs = Array.from(panel.querySelectorAll('[data-order-id]'));
-      const actuales = aplicarOrdenLocal(empresasCache);
-
-      const entradas = inputs.map((inp, idx) => {
-        const raw = parseInt(inp.value, 10);
-        const pos = Number.isFinite(raw) && raw > 0 ? raw : idx + 1;
-        return { id: String(inp.dataset.orderId), pos, idxOriginal: idx };
+      panel.querySelectorAll('[data-move-up]').forEach((b) => {
+        b.onclick = () => moverEmpresa(b.dataset.moveUp, -1);
       });
-
-      entradas.sort((a, b) => (a.pos - b.pos) || (a.idxOriginal - b.idxOriginal));
-      const nuevoOrden = normalizarOrdenIds(actuales, entradas.map((x) => x.id));
-
-      guardarOrdenLocal(nuevoOrden);
-      empresasCache = aplicarOrdenLocal(empresasCache);
-      renderOrdenPanel();
-      ordenPendienteGuardar = true;
-      indiceActual = 0;
-
-      if (btn) btn.disabled = true;
-      try {
-        if (rootDirHandle) {
-          setStatus('Guardando orden en catalogo.json...');
-          await guardarCatalogo();
-          ordenPendienteGuardar = false;
-          setStatus('Orden aplicado y guardado en catalogo.json.');
-        } else {
-          setStatus('Orden aplicado en el navegador.');
-        }
-      } catch {
-        setStatus('Orden aplicado (pendiente guardar en SD).');
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-      await render();
-    }
-
-    async function leerCatalogo() {
-      try {
-        const fh = await rootDirHandle.getFileHandle(CATALOG_FILE, { create: false });
-        const data = JSON.parse(await (await fh.getFile()).text());
-        return {
-          empresas: Array.isArray(data?.empresas) ? data.empresas : [],
-          ordenIds: Array.isArray(data?.ordenIds) ? data.ordenIds : []
-        };
-      } catch {
-        return { empresas: [], ordenIds: [] };
-      }
-    }
-
-    async function guardarCatalogo() {
-      if (!rootDirHandle) return;
-      catalogo.ordenIds = leerOrdenLocal();
-      const fh = await rootDirHandle.getFileHandle(CATALOG_FILE, { create: true });
-      const w = await fh.createWritable();
-      await w.write(JSON.stringify(catalogo, null, 2));
-      await w.close();
-    }
-
-    async function obtenerFileDeArchivo(emp, arc) {
-      const subDir = await rootDirHandle.getDirectoryHandle(emp.carpeta, { create: false });
-      const fh = await subDir.getFileHandle(arc.filename, { create: false });
-      return fh.getFile();
-    }
-
-    async function obtenerUrlLocal(emp, arc) {
-      const key = `${emp.id}:${arc.id}`;
-      if (objectUrls.has(key)) return objectUrls.get(key);
-      const file = await obtenerFileDeArchivo(emp, arc);
-      const url = URL.createObjectURL(file);
-      objectUrls.set(key, url);
-      return url;
-    }
-
-    function limpiarUrlsDeEmpresa(empId) {
-      for (const [k, url] of objectUrls.entries()) {
-        if (k.startsWith(`${empId}:`)) {
-          URL.revokeObjectURL(url);
-          objectUrls.delete(k);
-        }
-      }
-      for (const k of preparedFilesCache.keys()) {
-        if (k.startsWith(`${empId}:`)) {
-          preparedFilesCache.delete(k);
-        }
-      }
-    }
-
-    function getPreparedFilesKey(emp, elegidos) {
-      return `${emp.id}:${elegidos.map((a) => `${a.id}:${a.filename}`).join('|')}`;
-    }
-
-    async function prepararArchivosEmpresa(emp) {
-      const selIds = seleccion.get(emp.id) || new Set();
-      const elegidos = (emp.archivos || []).filter((a) => selIds.has(a.id));
-      if (!elegidos.length) return [];
-
-      const key = getPreparedFilesKey(emp, elegidos);
-      if (preparedFilesCache.has(key)) return preparedFilesCache.get(key);
-
-      const rawFiles = await Promise.all(
-        elegidos.map((a) => obtenerFileDeArchivo(emp, a))
-      );
-      const base = emp.nombre.replace(/\W+/g, '_') || 'archivo';
-      const files = rawFiles.map((file, i) => {
-        const a = elegidos[i];
-        const ext = (file.name.split('.').pop() || (a.tipo === 'video' ? 'mp4' : 'jpg')).split(';')[0];
-        return new File([file], `${base}_${i + 1}.${ext}`, {
-          type: file.type || 'application/octet-stream'
-        });
+      panel.querySelectorAll('[data-move-down]').forEach((b) => {
+        b.onclick = () => moverEmpresa(b.dataset.moveDown, 1);
       });
-
-      preparedFilesCache.set(key, files);
-      return files;
     }
 
     const setDrawer = (open) => {
@@ -776,28 +578,7 @@
     };
 
     $('btnOpenDrawer').onclick = () => setDrawer(true);
-    $('btnCloseDrawer').onclick = async () => {
-      setDrawer(false);
-      if (ordenPendienteGuardar && rootDirHandle) {
-        await guardarCatalogo().catch(() => {});
-        ordenPendienteGuardar = false;
-      }
-    };
-
-    $('btnElegirCarpeta').onclick = async () => {
-      try {
-        if (typeof window.showDirectoryPicker !== 'function') {
-          return alert('Este navegador no soporta carpetas locales.');
-        }
-        const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
-        if (!(await asegurarPermiso(handle, 'readwrite'))) return;
-        rootDirHandle = handle;
-        await guardarHandleEnIdb(handle).catch(() => {});
-        await cargarDatos();
-      } catch (e) {
-        if (e.name !== 'AbortError') alert('Error: ' + e.message);
-      }
-    };
+    $('btnCloseDrawer').onclick = () => setDrawer(false);
 
     $('btnToggleForm').onclick = () => {
       const panel = $('formPanel');
@@ -832,29 +613,26 @@
       }
     }, { passive: true });
 
-    async function subirArchivosAEmpresa(emp, etiqueta, files) {
-      const subDir = await rootDirHandle.getDirectoryHandle(emp.carpeta, { create: true });
+    async function subirArchivosAEmpresa(empId, etiqueta, files) {
       for (const file of files) {
-        const ext = (file.name.split('.').pop() || 'bin').toLowerCase();
-        const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-        const filename = `${id}.${ext}`;
-        const fh = await subDir.getFileHandle(filename, { create: true });
-        const w = await fh.createWritable();
-        await w.write(file);
-        await w.close();
+        const ext = file.name.split('.').pop() || 'bin';
+        const path = `${empId}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+        const { error: upErr } = await supabase.storage.from(BUCKET).upload(path, file);
+        if (upErr) throw upErr;
 
-        emp.archivos.push({
-          id,
-          filename,
-          tipo: file.type.startsWith('video/') ? 'video' : 'imagen',
-          etiqueta,
-          created_at: new Date().toISOString()
+        const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(path);
+        const tipo = file.type.startsWith('video/') ? 'video' : 'imagen';
+        const { error: arcErr } = await supabase.from('archivos').insert({
+          empresa_id: empId,
+          url: pub.publicUrl,
+          tipo,
+          etiqueta
         });
+        if (arcErr) throw arcErr;
       }
     }
 
     $('btnGuardarEmp').onclick = async () => {
-      if (!rootDirHandle) return alert('Primero elegí la carpeta en el menú.');
       const nombre = $('empNombre').value.trim();
       const copy = $('empCopy').value;
       const etiqueta = $('empEtiqueta').value;
@@ -862,20 +640,16 @@
       if (!nombre) return alert('Poné el nombre de la empresa.');
 
       $('btnGuardarEmp').disabled = true;
-      setStatus('Guardando empresa en SD...');
+      setStatus('Guardando empresa...');
       try {
-        if (!(await asegurarPermiso(rootDirHandle, 'readwrite'))) throw new Error('Sin permiso de escritura');
-        const id = String(Date.now());
-        const emp = {
-          id,
-          nombre,
-          copy,
-          carpeta: slugCarpeta(nombre, id),
-          archivos: []
-        };
-        await subirArchivosAEmpresa(emp, etiqueta, files);
-        catalogo.empresas.push(emp);
-        await guardarCatalogo();
+        const { data: emp, error } = await supabase
+          .from('empresas')
+          .insert({ nombre, copy })
+          .select()
+          .single();
+        if (error) throw error;
+
+        await subirArchivosAEmpresa(emp.id, etiqueta, files);
 
         $('empNombre').value = '';
         $('empCopy').value = '';
@@ -895,17 +669,12 @@
       const files = Array.from($('inputAgregarArchivos').files || []);
       const empId = empresaDestinoUpload;
       $('inputAgregarArchivos').value = '';
-      if (!rootDirHandle || !empId || !files.length) return;
+      if (!empId || !files.length) return;
 
-      const emp = catalogo.empresas.find((e) => String(e.id) === String(empId));
-      if (!emp) return;
       const etiqueta = prompt('Etiqueta: "feed" o "historia"', 'feed') === 'historia' ? 'historia' : 'feed';
-      setStatus('Guardando archivos en SD...');
+      setStatus('Subiendo archivos...');
       try {
-        if (!(await asegurarPermiso(rootDirHandle, 'readwrite'))) throw new Error('Sin permiso de escritura');
-        await subirArchivosAEmpresa(emp, etiqueta, files);
-        await guardarCatalogo();
-        limpiarUrlsDeEmpresa(emp.id);
+        await subirArchivosAEmpresa(empId, etiqueta, files);
         setStatus('Archivos agregados.');
         await cargarDatos();
       } catch (e) {
@@ -916,36 +685,29 @@
     };
 
     async function cargarDatos() {
-      if (!rootDirHandle) {
-        const saved = await leerHandleDeIdb().catch(() => null);
-        if (saved && (await asegurarPermiso(saved, 'read'))) {
-          rootDirHandle = saved;
-        }
-      }
-      if (!rootDirHandle) {
-        setStatus('Tocá "Carpeta memoria SD" para vincular tu carpeta.');
-        empresasCache = [];
-        await render();
+      setStatus('Cargando...');
+      const [{ data: emps, error: e1 }, { data: archs, error: e2 }] = await Promise.all([
+        supabase.from('empresas').select('*').order('id', { ascending: true }),
+        supabase.from('archivos').select('*').order('created_at', { ascending: true })
+      ]);
+      if (e1 || e2) {
+        setStatus('Error cargando datos (revisá key, SQL y RLS).');
         return;
       }
-
-      setStatus('Cargando desde SD...');
-      catalogo = await leerCatalogo();
-      if (catalogo.ordenIds?.length) {
-        localStorage.setItem(ORDER_KEY, JSON.stringify(catalogo.ordenIds));
-      } else {
-        try {
-          const localOrd = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]');
-          if (Array.isArray(localOrd) && localOrd.length) catalogo.ordenIds = localOrd;
-        } catch {}
+      const porEmp = new Map();
+      for (const a of archs || []) {
+        if (!porEmp.has(a.empresa_id)) porEmp.set(a.empresa_id, []);
+        porEmp.get(a.empresa_id).push(a);
       }
-      empresasCache = aplicarOrdenLocal(catalogo.empresas);
-      setStatus(`${empresasCache.length} empresas cargadas (${rootDirHandle.name}).`);
+      empresasCache = aplicarOrdenLocal(
+        (emps || []).map((e) => ({ ...e, archivos: porEmp.get(e.id) || [] }))
+      );
+      setStatus(`${empresasCache.length} empresas cargadas.`);
       if ($('orderPanel').classList.contains('open')) renderOrdenPanel();
-      await render();
+      render();
     }
 
-    async function render() {
+    function render() {
       const q = $('buscador').value.trim().toLowerCase();
       const lista = aplicarOrdenLocal(empresasCache).filter((e) => e.nombre.toLowerCase().includes(q));
       const cont = $('listaEmpresas');
@@ -978,45 +740,25 @@
             </div>
           </div>
           <div class="media-wrap">
-            <div class="media-grid" data-emp-grid="${emp.id}"></div>
+            <div class="media-grid" data-emp-grid="${emp.id}">
+              ${emp.archivos.map((a) => {
+                const checked = selSet.has(a.id) ? 'checked' : '';
+                const media = a.tipo === 'video'
+                  ? `<video src="${a.url}" muted playsinline preload="metadata"></video>`
+                  : `<img src="${a.url}" loading="lazy" alt="" />`;
+                return `
+                  <label class="media-item ${checked ? 'selected' : ''}">
+                    <input type="checkbox" data-emp="${emp.id}" data-arc="${a.id}" ${checked} />
+                    <button type="button" class="del-media" data-del-arc="${a.id}" data-emp="${emp.id}" title="Quitar archivo">×</button>
+                    ${media}
+                    <span class="tag">${a.etiqueta}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
           </div>
         `;
         cont.appendChild(slide);
-
-        const grid = slide.querySelector('.media-grid');
-        for (const a of emp.archivos || []) {
-          const checked = selSet.has(a.id) ? 'checked' : '';
-          const item = document.createElement('label');
-          item.className = `media-item ${checked ? 'selected' : ''}`;
-          item.innerHTML = `
-            <input type="checkbox" data-emp="${emp.id}" data-arc="${a.id}" ${checked} />
-            <button type="button" class="del-media" data-del-arc="${a.id}" data-emp="${emp.id}" title="Quitar archivo">×</button>
-            <span class="tag">${a.etiqueta}</span>
-          `;
-
-          let mediaEl;
-          try {
-            const url = await obtenerUrlLocal(emp, a);
-            if (a.tipo === 'video') {
-              mediaEl = document.createElement('video');
-              mediaEl.src = url;
-              mediaEl.muted = true;
-              mediaEl.playsInline = true;
-              mediaEl.preload = 'none';
-            } else {
-              mediaEl = document.createElement('img');
-              mediaEl.src = url;
-              mediaEl.loading = 'lazy';
-              mediaEl.alt = '';
-            }
-          } catch {
-            mediaEl = document.createElement('div');
-            mediaEl.style.cssText = 'padding:8px;font-size:.8rem;color:#737373;';
-            mediaEl.textContent = 'Sin archivo';
-          }
-          item.insertBefore(mediaEl, item.querySelector('.tag'));
-          grid.appendChild(item);
-        }
       }
 
       cont.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
@@ -1024,8 +766,6 @@
           const set = seleccion.get(cb.dataset.emp);
           if (cb.checked) set.add(cb.dataset.arc);
           else set.delete(cb.dataset.arc);
-          const empObj = empresasCache.find((x) => String(x.id) === String(cb.dataset.emp));
-          if (empObj) prepararArchivosEmpresa(empObj).catch(() => {});
           render();
         };
       });
@@ -1042,36 +782,20 @@
           e.preventDefault();
           e.stopPropagation();
           if (!confirm('¿Quitar este archivo?')) return;
-          const emp = catalogo.empresas.find((x) => String(x.id) === String(btn.dataset.emp));
-          if (!emp) return;
-          const arc = emp.archivos.find((a) => String(a.id) === String(btn.dataset.delArc));
-          try {
-            if (arc && (await asegurarPermiso(rootDirHandle, 'readwrite'))) {
-              const subDir = await rootDirHandle.getDirectoryHandle(emp.carpeta, { create: false });
-              await subDir.removeEntry(arc.filename).catch(() => {});
-            }
-          } catch {}
-          emp.archivos = emp.archivos.filter((a) => String(a.id) !== String(btn.dataset.delArc));
-          seleccion.get(emp.id)?.delete(btn.dataset.delArc);
-          limpiarUrlsDeEmpresa(emp.id);
-          await guardarCatalogo();
+          const { error } = await supabase.from('archivos').delete().eq('id', btn.dataset.delArc);
+          if (error) return alert('Error: ' + error.message);
+          seleccion.get(btn.dataset.emp)?.delete(btn.dataset.delArc);
           await cargarDatos();
         };
       });
 
       cont.querySelectorAll('[data-del-emp]').forEach((btn) => {
         btn.onclick = async () => {
-          const emp = catalogo.empresas.find((x) => String(x.id) === String(btn.dataset.delEmp));
+          const emp = empresasCache.find((x) => x.id === btn.dataset.delEmp);
           if (!emp || !confirm(`¿Quitar la publicidad "${emp.nombre}"?`)) return;
-          try {
-            if (await asegurarPermiso(rootDirHandle, 'readwrite')) {
-              await rootDirHandle.removeEntry(emp.carpeta, { recursive: true }).catch(() => {});
-            }
-          } catch {}
-          catalogo.empresas = catalogo.empresas.filter((x) => String(x.id) !== String(emp.id));
+          const { error } = await supabase.from('empresas').delete().eq('id', emp.id);
+          if (error) return alert('Error: ' + error.message);
           seleccion.delete(emp.id);
-          limpiarUrlsDeEmpresa(emp.id);
-          await guardarCatalogo();
           await cargarDatos();
         };
       });
@@ -1091,38 +815,43 @@
       }
     }
 
-    function compartirEmpresa(empId, btn) {
-      const emp = empresasCache.find((x) => String(x.id) === String(empId));
+    async function compartirEmpresa(empId, btn) {
+      const emp = empresasCache.find((x) => x.id === empId);
       if (!emp) return;
-      const selIds = seleccion.get(emp.id) || new Set();
-      const elegidos = (emp.archivos || []).filter((a) => selIds.has(a.id));
+      const selIds = seleccion.get(empId) || new Set();
+      const elegidos = emp.archivos.filter((a) => selIds.has(a.id));
       if (!elegidos.length) return alert('Tildá al menos una foto o video.');
 
-      const key = getPreparedFilesKey(emp, elegidos);
-      const cachedFiles = preparedFilesCache.get(key);
+      btn.disabled = true;
+      setStatus(`Preparando "${emp.nombre}"...`);
+      try {
+        if (emp.copy && navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(emp.copy).catch(() => {});
+        }
 
-      if (!cachedFiles || !cachedFiles.length) {
-        setStatus(`Preparando "${emp.nombre}"...`);
-        prepararArchivosEmpresa(emp).then(() => {
-          setStatus(`Listo para compartir "${emp.nombre}". Tocá Compartir de nuevo.`);
-        }).catch((e) => alert('Error al leer SD: ' + e.message));
-        return;
-      }
+        const blobs = await Promise.all(
+          elegidos.map(async (a) => {
+            const res = await fetch(a.url);
+            return { a, blob: await res.blob() };
+          })
+        );
 
-      if (!navigator.canShare || !navigator.canShare({ files: cachedFiles })) {
-        return alert('Tu navegador no soporta compartir archivos con Web Share API.');
-      }
-
-      navigator.share({ files: cachedFiles })
-        .then(() => {
-          if (emp.copy && navigator.clipboard?.writeText) {
-            navigator.clipboard.writeText(emp.copy).catch(() => {});
-          }
-          setStatus(`Listo: "${emp.nombre}" compartido.`);
-        })
-        .catch((e) => {
-          if (e.name !== 'AbortError') alert('Error al compartir: ' + e.message);
+        const files = blobs.map(({ a, blob }, i) => {
+          const ext = (blob.type.split('/')[1] || (a.tipo === 'video' ? 'mp4' : 'jpg')).split(';')[0];
+          return new File([blob], `${emp.nombre.replace(/\W+/g, '_')}_${i + 1}.${ext}`, { type: blob.type });
         });
+
+        if (navigator.canShare && navigator.canShare({ files })) {
+          await navigator.share({ files });
+          setStatus(`Listo: "${emp.nombre}" compartido.`);
+        } else {
+          alert('Tu navegador no soporta compartir archivos con Web Share API.');
+        }
+      } catch (e) {
+        if (e.name !== 'AbortError') alert('Error al compartir: ' + e.message);
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function escapeHtml(s) {
@@ -1133,6 +862,7 @@
   </script>
 </body>
 </html>
+
 
 
 ~
