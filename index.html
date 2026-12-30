@@ -31,7 +31,6 @@
       color: var(--text);
       touch-action: manipulation;
     }
-    /* Body fijo: no se mueve ni se deforma al abrir/cerrar el menú o el teclado */
     body {
       position: fixed;
       inset: 0;
@@ -39,7 +38,6 @@
       flex-direction: column;
     }
 
-    /* Top bar grande */
     .topbar {
       height: 88px;
       padding: 0 14px;
@@ -101,7 +99,6 @@
       flex-shrink: 0;
     }
 
-    /* Menú desplegable a pantalla completa */
     .drawer {
       position: fixed;
       inset: 0;
@@ -253,7 +250,6 @@
       white-space: nowrap;
     }
 
-    /* El formulario aparece aquí mismo y ocupa el espacio libre */
     .form-box {
       display: none;
       flex: 1;
@@ -287,7 +283,6 @@
       flex-shrink: 0;
     }
 
-    /* Contenedor principal full screen */
     .app {
       flex: 1;
       min-height: 0;
@@ -321,7 +316,6 @@
       overflow: hidden;
     }
 
-    /* Cabecera: altura según su contenido */
     .slide-header {
       flex: 0 0 auto;
       padding: 12px 14px 14px;
@@ -348,7 +342,6 @@
       white-space: nowrap;
     }
 
-    /* Botones modernos (tamaño x2) */
     .top-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -401,7 +394,6 @@
     }
     .top-actions button:disabled { opacity: 0.6; cursor: wait; }
 
-    /* Grilla de archivos debajo de los botones */
     .media-wrap {
       flex: 1;
       min-height: 0;
@@ -525,6 +517,7 @@
 
     const seleccion = new Map();
     const objectUrls = new Map();
+    const preparedFilesCache = new Map();
     let rootDirHandle = null;
     let catalogo = { empresas: [], ordenIds: [] };
     let empresasCache = [];
@@ -741,6 +734,39 @@
           objectUrls.delete(k);
         }
       }
+      for (const k of preparedFilesCache.keys()) {
+        if (k.startsWith(`${empId}:`)) {
+          preparedFilesCache.delete(k);
+        }
+      }
+    }
+
+    function getPreparedFilesKey(emp, elegidos) {
+      return `${emp.id}:${elegidos.map((a) => `${a.id}:${a.filename}`).join('|')}`;
+    }
+
+    async function prepararArchivosEmpresa(emp) {
+      const selIds = seleccion.get(emp.id) || new Set();
+      const elegidos = (emp.archivos || []).filter((a) => selIds.has(a.id));
+      if (!elegidos.length) return [];
+
+      const key = getPreparedFilesKey(emp, elegidos);
+      if (preparedFilesCache.has(key)) return preparedFilesCache.get(key);
+
+      const rawFiles = await Promise.all(
+        elegidos.map((a) => obtenerFileDeArchivo(emp, a))
+      );
+      const base = emp.nombre.replace(/\W+/g, '_') || 'archivo';
+      const files = rawFiles.map((file, i) => {
+        const a = elegidos[i];
+        const ext = (file.name.split('.').pop() || (a.tipo === 'video' ? 'mp4' : 'jpg')).split(';')[0];
+        return new File([file], `${base}_${i + 1}.${ext}`, {
+          type: file.type || 'application/octet-stream'
+        });
+      });
+
+      preparedFilesCache.set(key, files);
+      return files;
     }
 
     const setDrawer = (open) => {
@@ -998,6 +1024,8 @@
           const set = seleccion.get(cb.dataset.emp);
           if (cb.checked) set.add(cb.dataset.arc);
           else set.delete(cb.dataset.arc);
+          const empObj = empresasCache.find((x) => String(x.id) === String(cb.dataset.emp));
+          if (empObj) prepararArchivosEmpresa(empObj).catch(() => {});
           render();
         };
       });
@@ -1063,44 +1091,38 @@
       }
     }
 
-    async function compartirEmpresa(empId, btn) {
+    function compartirEmpresa(empId, btn) {
       const emp = empresasCache.find((x) => String(x.id) === String(empId));
       if (!emp) return;
       const selIds = seleccion.get(emp.id) || new Set();
       const elegidos = (emp.archivos || []).filter((a) => selIds.has(a.id));
       if (!elegidos.length) return alert('Tildá al menos una foto o video.');
 
-      btn.disabled = true;
-      setStatus(`Preparando "${emp.nombre}"...`);
-      try {
-        if (emp.copy && navigator.clipboard?.writeText) {
-          navigator.clipboard.writeText(emp.copy).catch(() => {});
-        }
+      const key = getPreparedFilesKey(emp, elegidos);
+      const cachedFiles = preparedFilesCache.get(key);
 
-        const rawFiles = await Promise.all(
-          elegidos.map((a) => obtenerFileDeArchivo(emp, a))
-        );
-
-        const files = rawFiles.map((file, i) => {
-          const a = elegidos[i];
-          const ext = (file.name.split('.').pop() || (a.tipo === 'video' ? 'mp4' : 'jpg')).split(';')[0];
-          const base = emp.nombre.replace(/\W+/g, '_') || 'archivo';
-          return new File([file], `${base}_${i + 1}.${ext}`, {
-            type: file.type || 'application/octet-stream'
-          });
-        });
-
-        if (navigator.canShare && navigator.canShare({ files })) {
-          await navigator.share({ files });
-          setStatus(`Listo: "${emp.nombre}" compartido.`);
-        } else {
-          alert('Tu navegador no soporta compartir archivos con Web Share API.');
-        }
-      } catch (e) {
-        if (e.name !== 'AbortError') alert('Error al compartir: ' + e.message);
-      } finally {
-        btn.disabled = false;
+      if (!cachedFiles || !cachedFiles.length) {
+        setStatus(`Preparando "${emp.nombre}"...`);
+        prepararArchivosEmpresa(emp).then(() => {
+          setStatus(`Listo para compartir "${emp.nombre}". Tocá Compartir de nuevo.`);
+        }).catch((e) => alert('Error al leer SD: ' + e.message));
+        return;
       }
+
+      if (!navigator.canShare || !navigator.canShare({ files: cachedFiles })) {
+        return alert('Tu navegador no soporta compartir archivos con Web Share API.');
+      }
+
+      navigator.share({ files: cachedFiles })
+        .then(() => {
+          if (emp.copy && navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(emp.copy).catch(() => {});
+          }
+          setStatus(`Listo: "${emp.nombre}" compartido.`);
+        })
+        .catch((e) => {
+          if (e.name !== 'AbortError') alert('Error al compartir: ' + e.message);
+        });
     }
 
     function escapeHtml(s) {
@@ -1111,6 +1133,7 @@
   </script>
 </body>
 </html>
+
 
 ~
 
