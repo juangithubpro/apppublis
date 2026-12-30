@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual" />
-  <title>AppPublis</title>
+  <title>AppPublis - Migración</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#ffffff" />
   <style>
@@ -14,6 +14,7 @@
       --text: #0f0f0f;
       --muted: #737373;
       --ig-blue: #0095f6;
+      --ok: #16a34a;
       --danger: #ed4956;
     }
     * {
@@ -22,520 +23,200 @@
       -webkit-tap-highlight-color: transparent;
     }
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: var(--bg);
-      color: var(--text);
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: var(--bg); color: var(--text);
       touch-action: manipulation;
     }
-    /* Body fijo: no se mueve ni se deforma al abrir/cerrar el menú o el teclado */
-    body {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* Top bar grande */
+    body { position: fixed; inset: 0; display: flex; flex-direction: column; }
     .topbar {
-      height: 88px;
-      padding: 0 14px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      background: var(--bg);
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
+      height: 88px; padding: 0 14px; display: flex; align-items: center; gap: 14px;
+      background: var(--bg); border-bottom: 1px solid var(--border); flex-shrink: 0;
     }
     .menu-btn {
-      width: 68px;
-      height: 68px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      flex-shrink: 0;
+      width: 68px; height: 68px; border-radius: 16px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); display: grid; place-items: center;
+      cursor: pointer; flex-shrink: 0;
     }
-    .menu-btn span,
-    .menu-btn span::before,
-    .menu-btn span::after {
-      display: block;
-      width: 30px;
-      height: 3.5px;
-      background: var(--text);
-      border-radius: 3px;
-      position: relative;
+    .menu-btn span, .menu-btn span::before, .menu-btn span::after {
+      display: block; width: 30px; height: 3.5px; background: var(--text); border-radius: 3px; position: relative;
     }
-    .menu-btn span::before,
-    .menu-btn span::after {
-      content: "";
-      position: absolute;
-      left: 0;
-    }
+    .menu-btn span::before, .menu-btn span::after { content: ""; position: absolute; left: 0; }
     .menu-btn span::before { top: -10px; }
     .menu-btn span::after { top: 10px; }
-
     .brand-title {
-      font-size: 1.8rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      flex: 1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: 1.6rem; font-weight: 800; letter-spacing: -0.03em; flex: 1;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .counter-pill {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--muted);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 9px 16px;
-      flex-shrink: 0;
+      font-size: 1.05rem; font-weight: 700; color: var(--muted); background: var(--surface);
+      border: 1px solid var(--border); border-radius: 999px; padding: 9px 16px; flex-shrink: 0;
     }
-
-    /* Menú desplegable a pantalla completa */
     .drawer {
-      position: fixed;
-      inset: 0;
-      background: var(--bg);
-      z-index: 50;
-      padding: 18px 16px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      transform: translateX(-100%);
-      transition: transform 0.2s ease, visibility 0s linear 0.2s;
-      overflow-y: auto;
-      visibility: hidden;
-      overscroll-behavior: contain;
+      position: fixed; inset: 0; background: var(--bg); z-index: 50; padding: 18px 16px 24px;
+      display: flex; flex-direction: column; gap: 14px; transform: translateX(-100%);
+      transition: transform 0.2s ease, visibility 0s linear 0.2s; overflow-y: auto;
+      visibility: hidden; overscroll-behavior: contain;
     }
-    .drawer.open {
-      transform: translateX(0);
-      visibility: visible;
-      transition: transform 0.2s ease, visibility 0s;
-    }
-
+    .drawer.open { transform: translateX(0); visibility: visible; transition: transform 0.2s ease, visibility 0s; }
     .drawer-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border); flex-shrink: 0;
     }
     .drawer-head strong { font-size: 1.9rem; }
     .drawer-close {
-      width: 68px;
-      height: 68px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 1.6rem;
-      font-weight: 700;
-      cursor: pointer;
+      width: 68px; height: 68px; border-radius: 16px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 1.6rem; font-weight: 700; cursor: pointer;
     }
-
-    .drawer input,
-    .drawer textarea,
-    .drawer select {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      background: var(--surface);
-      color: var(--text);
-      padding: 20px 18px;
-      font-size: 1.3rem;
-      outline: none;
-      flex-shrink: 0;
+    .drawer input {
+      width: 100%; border: 1px solid var(--border); border-radius: 16px; background: var(--surface);
+      color: var(--text); padding: 20px 18px; font-size: 1.3rem; outline: none; flex-shrink: 0;
     }
-    .drawer #buscador {
-      min-height: 76px;
+    .drawer-btn {
+      width: 100%; min-height: 78px; border-radius: 16px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-weight: 800; font-size: 1.2rem;
+      cursor: pointer; flex-shrink: 0;
     }
-    .drawer input:focus,
-    .drawer textarea:focus,
-    .drawer select:focus {
-      border-color: var(--ig-blue);
-      background: var(--bg);
-    }
-
-    .drawer-btn-primary {
-      width: 100%;
-      min-height: 92px;
-      border: 0;
-      border-radius: 16px;
-      background: var(--ig-blue);
-      color: #fff;
-      font-weight: 800;
-      font-size: 1.4rem;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .drawer-btn-primary:disabled { opacity: 0.6; cursor: wait; }
-
-    .drawer-btn-secondary {
-      width: 100%;
-      min-height: 76px;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      background: var(--surface);
-      color: var(--text);
-      font-weight: 800;
-      font-size: 1.25rem;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .order-box {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      padding: 14px;
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      background: var(--surface);
-      flex-shrink: 0;
-    }
-    .order-box.open { display: flex; }
-    .order-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--bg);
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-    .order-item span {
-      flex: 1;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .order-item button {
-      width: 48px;
-      height: 48px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 1.1rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .order-item button:disabled { opacity: 0.35; cursor: default; }
-
-    /* El formulario aparece aquí mismo y ocupa el espacio libre */
-    .form-box {
-      display: none;
-      flex: 1;
-      min-height: 0;
-      flex-direction: column;
-      gap: 14px;
-      padding: 16px;
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      background: var(--surface);
-    }
-    .form-box.open { display: flex; }
-    .form-box textarea {
-      flex: 1;
-      min-height: 130px;
-      resize: none;
-    }
-    .form-box input[type="file"] {
-      padding: 22px 16px;
-    }
-    .form-box .drawer-btn-primary {
-      min-height: 88px;
-    }
-
+    .drawer-btn.primary { border: 0; background: var(--ig-blue); color: #fff; }
+    .drawer-btn.ok { border: 0; background: var(--ok); color: #fff; }
     .drawer-status {
-      font-size: 1.05rem;
-      color: var(--muted);
-      margin-top: auto;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      flex-shrink: 0;
+      font-size: 1.05rem; color: var(--muted); margin-top: auto; padding-top: 12px;
+      border-top: 1px solid var(--border); flex-shrink: 0; white-space: pre-line;
     }
-
-    /* Contenedor principal full screen */
-    .app {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
+    .app { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
     .slider {
-      flex: 1;
-      min-height: 0;
-      width: 100%;
-      display: flex;
-      overflow-x: auto;
-      overflow-y: hidden;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      touch-action: pan-x;
-      scrollbar-width: none;
+      flex: 1; min-height: 0; width: 100%; display: flex; overflow-x: auto; overflow-y: hidden;
+      scroll-snap-type: x mandatory; scroll-behavior: smooth; touch-action: pan-x; scrollbar-width: none;
     }
     .slider::-webkit-scrollbar { display: none; }
-
     .slide {
-      flex: 0 0 100%;
-      width: 100%;
-      height: 100%;
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      flex: 0 0 100%; width: 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always;
+      display: flex; flex-direction: column; overflow: hidden;
     }
-
-    /* Cabecera: altura según su contenido */
     .slide-header {
-      flex: 0 0 auto;
-      padding: 12px 14px 14px;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .title-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-shrink: 0;
+      flex: 0 0 auto; padding: 12px 14px 14px; border-bottom: 1px solid var(--border);
+      background: var(--bg); display: flex; flex-direction: column; gap: 12px;
     }
     .emp-title {
-      margin: 0;
-      font-size: 1.9rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      margin: 0; font-size: 1.8rem; font-weight: 800; letter-spacing: -0.02em;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-
-    /* Botones modernos (tamaño x2) */
-    .top-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
+    .badge-mig {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 700;
+      color: var(--muted);
     }
+    .badge-mig.done { color: var(--ok); }
+    .top-actions { display: grid; grid-template-columns: 1fr; gap: 12px; }
     .top-actions button {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      height: 112px;
-      border-radius: 24px;
-      font-size: 2.1rem;
-      font-weight: 700;
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      letter-spacing: 0.01em;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-    .top-actions button svg {
-      width: 44px;
-      height: 44px;
-      flex-shrink: 0;
-    }
-    .top-actions button:active {
-      transform: scale(0.96);
-      box-shadow: 0 0 0 rgba(0, 0, 0, 0);
-    }
-    .top-actions .btn-del {
-      color: var(--danger);
-      border-color: #fecdd3;
-      background: #fff5f5;
-    }
-    .top-actions .btn-share {
-      grid-column: 1 / -1;
-      height: 128px;
-      border: 0;
+      height: 112px; border-radius: 24px; border: 0;
       background: linear-gradient(135deg, #20a8ff 0%, #0077e6 100%);
-      color: #fff;
-      font-size: 2.4rem;
-      font-weight: 800;
-      box-shadow: 0 6px 16px rgba(0, 149, 246, 0.35);
+      color: #fff; font-size: 1.75rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 149, 246, 0.3);
     }
-    .top-actions .btn-share svg {
-      width: 48px;
-      height: 48px;
-    }
+    .top-actions button.done { background: linear-gradient(135deg, #22c55e 0%, #15803d 100%); }
     .top-actions button:disabled { opacity: 0.6; cursor: wait; }
-
-    /* Grilla de archivos debajo de los botones */
-    .media-wrap {
-      flex: 1;
-      min-height: 0;
-      padding: 10px 12px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      overflow: hidden;
-    }
+    .media-wrap { flex: 1; min-height: 0; padding: 10px 12px; overflow: hidden; }
     .media-grid {
-      width: 100%;
-      max-height: 100%;
-      overflow-y: auto;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      align-content: start;
+      width: 100%; height: 100%; overflow-y: auto; display: grid;
+      grid-template-columns: repeat(3, 1fr); gap: 4px; align-content: start;
     }
-    .media-item {
-      position: relative;
-      aspect-ratio: 1 / 1;
-      background: var(--surface);
-      overflow: hidden;
-      border: 2px solid transparent;
-    }
-    .media-item.selected {
-      border-color: var(--ig-blue);
-    }
-    .media-item img,
-    .media-item video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .media-item input[type="checkbox"] {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      width: 26px;
-      height: 26px;
-      margin: 0;
-      accent-color: var(--ig-blue);
-    }
-    .del-media {
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      width: 30px;
-      height: 30px;
-      border-radius: 999px;
-      border: 0;
-      background: rgba(15, 15, 15, 0.72);
-      color: #fff;
-      font-size: 1.05rem;
-      line-height: 1;
-      cursor: pointer;
-    }
+    .media-item { position: relative; aspect-ratio: 1 / 1; background: var(--surface); overflow: hidden; }
+    .media-item img, .media-item video { width: 100%; height: 100%; object-fit: cover; display: block; }
     .tag {
-      position: absolute;
-      bottom: 5px;
-      right: 5px;
-      background: rgba(15, 15, 15, 0.72);
-      color: #fff;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
+      position: absolute; bottom: 5px; right: 5px; background: rgba(15, 15, 15, 0.72);
+      color: #fff; font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 6px;
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <button class="menu-btn" id="btnOpenDrawer" aria-label="Abrir menú">
-      <span></span>
-    </button>
-    <div class="brand-title">AppPublis</div>
+    <button class="menu-btn" id="btnOpenDrawer" aria-label="Abrir menú"><span></span></button>
+    <div class="brand-title">Migrar AppPublis</div>
     <div class="counter-pill" id="contadorSlide">0 / 0</div>
   </header>
 
   <aside class="drawer" id="drawer" aria-hidden="true">
     <div class="drawer-head">
-      <strong>Menú</strong>
+      <strong>Migración</strong>
       <button class="drawer-close" id="btnCloseDrawer" aria-label="Cerrar menú">✕</button>
     </div>
 
+    <button class="drawer-btn primary" id="btnElegirCarpeta">1. Elegir carpeta (memoria externa)</button>
     <input id="buscador" type="search" placeholder="Buscar empresa..." />
+    <button class="drawer-btn ok" id="btnMigrarRestantes">Migrar todas las pendientes</button>
 
-    <button class="drawer-btn-primary" id="btnToggleForm">+ Agregar publicidad</button>
-
-    <section class="form-box" id="formPanel">
-      <input id="empNombre" placeholder="Nombre de la empresa" />
-      <textarea id="empCopy" rows="3" placeholder="Copy (queda oculto en la vista)"></textarea>
-      <select id="empEtiqueta">
-        <option value="feed">Etiqueta: Feed</option>
-        <option value="historia">Etiqueta: Historia</option>
-      </select>
-      <input id="empArchivos" type="file" accept="image/*,video/*" multiple />
-      <button class="drawer-btn-primary" id="btnGuardarEmp">Guardar</button>
-    </section>
-
-    <button class="drawer-btn-secondary" id="btnToggleOrder">Ordenar empresas</button>
-
-    <section class="order-box" id="orderPanel"></section>
-
-    <div class="drawer-status" id="estadoGlobal">Cargando...</div>
+    <div class="drawer-status" id="estadoGlobal">Elegí tu carpeta para empezar.</div>
   </aside>
 
   <div class="app">
     <main class="slider" id="listaEmpresas"></main>
-    <input id="inputAgregarArchivos" type="file" accept="image/*,video/*" multiple style="display:none;" />
   </div>
 
   <script type="module">
     import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
     const SUPABASE_URL = 'https://xffqanhpoeogizuimxae.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_olaR_9VnDVcyD09O6ucr7g_1DyYwo0P'; // sb_publishable_...
-    const BUCKET = 'publicidades';
+    const SUPABASE_KEY = 'publikey'; // Reponé tu sb_publishable_... antes de subir
     const ORDER_KEY = 'apppublis_orden_empresas';
+    const CATALOG_FILE = 'catalogo.json';
+    const DB_NAME = 'apppublis_fs_db';
+    const STORE_NAME = 'handles';
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-    const seleccion = new Map();
-    let empresasCache = [];
+
+    let rootDirHandle = null;
+    let catalogo = { empresas: [], ordenIds: [] };
+    let empresasSupa = [];
     let indiceActual = 0;
-    let empresaDestinoUpload = null;
 
     const $ = (id) => document.getElementById(id);
     const setStatus = (msg) => { $('estadoGlobal').textContent = msg; };
 
-    // Íconos de los botones
-    const ICON_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
-    const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg>';
-    const ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
-
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function guardarHandleEnIdb(handle) {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(handle, 'rootDir');
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+    async function leerHandleDeIdb() {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get('rootDir');
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function asegurarPermiso(handle, mode = 'readwrite') {
+      if (!handle) return false;
+      const opts = { mode };
+      if ((await handle.queryPermission(opts)) === 'granted') return true;
+      return (await handle.requestPermission(opts)) === 'granted';
     }
 
-    document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+    function slugCarpeta(nombre, id) {
+      const limpio = String(nombre || 'empresa')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9_-]+/g, '_')
+        .replace(/^_+|_+$/g, '').slice(0, 40);
+      return `${limpio || 'empresa'}_${id}`;
+    }
 
     function leerOrdenLocal() {
       try {
         const raw = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]');
         return Array.isArray(raw) ? raw : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function guardarOrdenLocal(ids) {
-      localStorage.setItem(ORDER_KEY, JSON.stringify(ids));
+      } catch { return []; }
     }
 
     function aplicarOrdenLocal(lista) {
@@ -549,317 +230,179 @@
       });
     }
 
-    function moverEmpresa(empId, delta) {
-      const ordenActual = aplicarOrdenLocal(empresasCache).map((e) => e.id);
-      const idx = ordenActual.findIndex((id) => String(id) === String(empId));
-      const nuevoIdx = idx + delta;
-      if (idx < 0 || nuevoIdx < 0 || nuevoIdx >= ordenActual.length) return;
-      [ordenActual[idx], ordenActual[nuevoIdx]] = [ordenActual[nuevoIdx], ordenActual[idx]];
-      guardarOrdenLocal(ordenActual);
-      empresasCache = aplicarOrdenLocal(empresasCache);
-      renderOrdenPanel();
+    async function leerCatalogo() {
+      if (!rootDirHandle) return { empresas: [], ordenIds: [] };
+      try {
+        const fh = await rootDirHandle.getFileHandle(CATALOG_FILE, { create: false });
+        const data = JSON.parse(await (await fh.getFile()).text());
+        return {
+          empresas: Array.isArray(data?.empresas) ? data.empresas : [],
+          ordenIds: Array.isArray(data?.ordenIds) ? data.ordenIds : []
+        };
+      } catch {
+        return { empresas: [], ordenIds: [] };
+      }
+    }
+
+    async function guardarCatalogo() {
+      if (!rootDirHandle) return;
+      catalogo.ordenIds = leerOrdenLocal();
+      const fh = await rootDirHandle.getFileHandle(CATALOG_FILE, { create: true });
+      const w = await fh.createWritable();
+      await w.write(JSON.stringify(catalogo, null, 2));
+      await w.close();
+    }
+
+    function estaMigrada(empId) {
+      const local = catalogo.empresas.find((e) => String(e.id) === String(empId));
+      const supa = empresasSupa.find((e) => String(e.id) === String(empId));
+      if (!local || !supa) return false;
+      return (local.archivos?.length || 0) >= (supa.archivos?.length || 0);
+    }
+
+    async function migrarEmpresa(empId, btn) {
+      if (!rootDirHandle) return alert('Primero elegí la carpeta en el menú.');
+      if (!(await asegurarPermiso(rootDirHandle, 'readwrite'))) return alert('Sin permiso de escritura en la carpeta.');
+      const emp = empresasSupa.find((e) => String(e.id) === String(empId));
+      if (!emp) return;
+
+      if (btn) btn.disabled = true;
+      const carpeta = slugCarpeta(emp.nombre, emp.id);
+      const subDir = await rootDirHandle.getDirectoryHandle(carpeta, { create: true });
+      const archivosLocales = [];
+
+      for (let i = 0; i < emp.archivos.length; i++) {
+        const a = emp.archivos[i];
+        setStatus(`Migrando "${emp.nombre}" (${i + 1}/${emp.archivos.length})...`);
+        const res = await fetch(a.url);
+        if (!res.ok) throw new Error(`HTTP ${res.status} en ${a.url}`);
+        const blob = await res.blob();
+        const ext = (blob.type.split('/')[1] || (a.tipo === 'video' ? 'mp4' : 'jpg')).split(';')[0];
+        const filename = `${a.id || `${Date.now()}_${i}`}.${ext}`;
+        const fh = await subDir.getFileHandle(filename, { create: true });
+        const w = await fh.createWritable();
+        await w.write(blob);
+        await w.close();
+
+        archivosLocales.push({
+          id: String(a.id || `${Date.now()}_${i}`),
+          filename,
+          tipo: a.tipo || (blob.type.startsWith('video/') ? 'video' : 'imagen'),
+          etiqueta: a.etiqueta || 'feed',
+          created_at: a.created_at || new Date().toISOString()
+        });
+      }
+
+      const idx = catalogo.empresas.findIndex((e) => String(e.id) === String(emp.id));
+      const registro = {
+        id: String(emp.id),
+        nombre: emp.nombre,
+        copy: emp.copy || '',
+        carpeta,
+        archivos: archivosLocales
+      };
+      if (idx >= 0) catalogo.empresas[idx] = registro;
+      else catalogo.empresas.push(registro);
+
+      await guardarCatalogo();
+      const migradas = empresasSupa.filter((e) => estaMigrada(e.id)).length;
+      setStatus(`Listo: "${emp.nombre}" (${migradas}/${empresasSupa.length} migradas).`);
       render();
     }
 
-    function renderOrdenPanel() {
-      const panel = $('orderPanel');
-      const ordenadas = aplicarOrdenLocal(empresasCache);
-      panel.innerHTML = ordenadas.map((emp, i) => `
-        <div class="order-item">
-          <span>${i + 1}. ${escapeHtml(emp.nombre)}</span>
-          <button type="button" data-move-up="${emp.id}" ${i === 0 ? 'disabled' : ''}>▲</button>
-          <button type="button" data-move-down="${emp.id}" ${i === ordenadas.length - 1 ? 'disabled' : ''}>▼</button>
-        </div>
-      `).join('');
-
-      panel.querySelectorAll('[data-move-up]').forEach((b) => {
-        b.onclick = () => moverEmpresa(b.dataset.moveUp, -1);
-      });
-      panel.querySelectorAll('[data-move-down]').forEach((b) => {
-        b.onclick = () => moverEmpresa(b.dataset.moveDown, 1);
-      });
-    }
-
-    // Abrir/cerrar menú: NO se toca el scroll de la pantalla de abajo,
-    // así al cerrar queda exactamente igual.
     const setDrawer = (open) => {
-      const drawer = $('drawer');
-      drawer.classList.toggle('open', open);
-      drawer.setAttribute('aria-hidden', String(!open));
+      $('drawer').classList.toggle('open', open);
+      $('drawer').setAttribute('aria-hidden', String(!open));
     };
-
     $('btnOpenDrawer').onclick = () => setDrawer(true);
     $('btnCloseDrawer').onclick = () => setDrawer(false);
+    $('buscador').oninput = () => { indiceActual = 0; render(); };
 
-    $('btnToggleForm').onclick = () => {
-      const panel = $('formPanel');
-      panel.classList.toggle('open');
-      if (panel.classList.contains('open')) {
-        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    $('btnElegirCarpeta').onclick = async () => {
+      try {
+        if (typeof window.showDirectoryPicker !== 'function') {
+          return alert('Este navegador no soporta showDirectoryPicker.');
+        }
+        const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        if (!(await asegurarPermiso(handle, 'readwrite'))) return;
+        rootDirHandle = handle;
+        await guardarHandleEnIdb(handle).catch(() => {});
+        catalogo = await leerCatalogo();
+        setStatus(`Carpeta vinculada: ${rootDirHandle.name}`);
+        render();
+      } catch (e) {
+        if (e.name !== 'AbortError') alert('Error: ' + e.message);
       }
     };
 
-    $('btnToggleOrder').onclick = () => {
-      const panel = $('orderPanel');
-      panel.classList.toggle('open');
-      if (panel.classList.contains('open')) renderOrdenPanel();
+    $('btnMigrarRestantes').onclick = async () => {
+      if (!rootDirHandle) return alert('Primero elegí la carpeta.');
+      const pendientes = empresasSupa.filter((e) => !estaMigrada(e.id));
+      if (!pendientes.length) return alert('Ya están todas migradas.');
+      if (!confirm(`¿Migrar ${pendientes.length} empresas pendientes a "${rootDirHandle.name}"?`)) return;
+      for (const emp of pendientes) {
+        await migrarEmpresa(emp.id, null);
+      }
+      alert('Migración completa.');
     };
-
-    $('buscador').oninput = () => {
-      indiceActual = 0;
-      render();
-    };
-
-    function actualizarContador(total) {
-      $('contadorSlide').textContent = total ? `${indiceActual + 1} / ${total}` : '0 / 0';
-    }
 
     $('listaEmpresas').addEventListener('scroll', () => {
-      const slider = $('listaEmpresas');
-      if (!slider.clientWidth) return;
-      const nuevoIdx = Math.round(slider.scrollLeft / slider.clientWidth);
-      if (nuevoIdx !== indiceActual && nuevoIdx < slider.children.length) {
-        indiceActual = nuevoIdx;
-        actualizarContador(slider.children.length);
+      const s = $('listaEmpresas');
+      if (!s.clientWidth) return;
+      const nuevo = Math.round(s.scrollLeft / s.clientWidth);
+      if (nuevo !== indiceActual && nuevo < s.children.length) {
+        indiceActual = nuevo;
+        $('contadorSlide').textContent = `${indiceActual + 1} / ${s.children.length}`;
       }
     }, { passive: true });
 
-    async function subirArchivosAEmpresa(empId, etiqueta, files) {
-      for (const file of files) {
-        const ext = file.name.split('.').pop() || 'bin';
-        const path = `${empId}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
-        const { error: upErr } = await supabase.storage.from(BUCKET).upload(path, file);
-        if (upErr) throw upErr;
-
-        const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(path);
-        const tipo = file.type.startsWith('video/') ? 'video' : 'imagen';
-        const { error: arcErr } = await supabase.from('archivos').insert({
-          empresa_id: empId,
-          url: pub.publicUrl,
-          tipo,
-          etiqueta
-        });
-        if (arcErr) throw arcErr;
-      }
-    }
-
-    $('btnGuardarEmp').onclick = async () => {
-      const nombre = $('empNombre').value.trim();
-      const copy = $('empCopy').value;
-      const etiqueta = $('empEtiqueta').value;
-      const files = Array.from($('empArchivos').files || []);
-      if (!nombre) return alert('Poné el nombre de la empresa.');
-
-      $('btnGuardarEmp').disabled = true;
-      setStatus('Guardando empresa...');
-      try {
-        const { data: emp, error } = await supabase
-          .from('empresas')
-          .insert({ nombre, copy })
-          .select()
-          .single();
-        if (error) throw error;
-
-        await subirArchivosAEmpresa(emp.id, etiqueta, files);
-
-        $('empNombre').value = '';
-        $('empCopy').value = '';
-        $('empArchivos').value = '';
-        $('formPanel').classList.remove('open');
-        setDrawer(false);
-        setStatus('Empresa guardada.');
-        await cargarDatos();
-      } catch (e) {
-        alert('Error: ' + e.message);
-      } finally {
-        $('btnGuardarEmp').disabled = false;
-      }
-    };
-
-    $('inputAgregarArchivos').onchange = async () => {
-      const files = Array.from($('inputAgregarArchivos').files || []);
-      const empId = empresaDestinoUpload;
-      $('inputAgregarArchivos').value = '';
-      if (!empId || !files.length) return;
-
-      const etiqueta = prompt('Etiqueta: "feed" o "historia"', 'feed') === 'historia' ? 'historia' : 'feed';
-      setStatus('Subiendo archivos...');
-      try {
-        await subirArchivosAEmpresa(empId, etiqueta, files);
-        setStatus('Archivos agregados.');
-        await cargarDatos();
-      } catch (e) {
-        alert('Error al agregar archivos: ' + e.message);
-      } finally {
-        empresaDestinoUpload = null;
-      }
-    };
-
-    async function cargarDatos() {
-      setStatus('Cargando...');
-      const [{ data: emps, error: e1 }, { data: archs, error: e2 }] = await Promise.all([
-        supabase.from('empresas').select('*').order('id', { ascending: true }),
-        supabase.from('archivos').select('*').order('created_at', { ascending: true })
-      ]);
-      if (e1 || e2) {
-        setStatus('Error cargando datos (revisá SQL y RLS).');
-        return;
-      }
-      const porEmp = new Map();
-      for (const a of archs || []) {
-        if (!porEmp.has(a.empresa_id)) porEmp.set(a.empresa_id, []);
-        porEmp.get(a.empresa_id).push(a);
-      }
-      empresasCache = aplicarOrdenLocal(
-        (emps || []).map((e) => ({ ...e, archivos: porEmp.get(e.id) || [] }))
-      );
-      setStatus(`${empresasCache.length} empresas cargadas.`);
-      if ($('orderPanel').classList.contains('open')) renderOrdenPanel();
-      render();
-    }
-
     function render() {
       const q = $('buscador').value.trim().toLowerCase();
-      const lista = aplicarOrdenLocal(empresasCache).filter((e) => e.nombre.toLowerCase().includes(q));
+      const lista = aplicarOrdenLocal(empresasSupa).filter((e) => e.nombre.toLowerCase().includes(q));
       const cont = $('listaEmpresas');
-
-      // Guardar el scroll de cada grilla para que no salte al re-renderizar
-      const gridScroll = new Map();
-      cont.querySelectorAll('.media-grid').forEach((g) => {
-        gridScroll.set(g.dataset.empGrid, g.scrollTop);
-      });
-
       cont.innerHTML = '';
-
       if (indiceActual >= lista.length) indiceActual = Math.max(0, lista.length - 1);
-      actualizarContador(lista.length);
+      $('contadorSlide').textContent = lista.length ? `${indiceActual + 1} / ${lista.length}` : '0 / 0';
+
+      const migradasCount = empresasSupa.filter((e) => estaMigrada(e.id)).length;
+      if (rootDirHandle) {
+        setStatus(`Carpeta: ${rootDirHandle.name}\nMigradas: ${migradasCount} / ${empresasSupa.length}`);
+      }
 
       for (const emp of lista) {
-        if (!seleccion.has(emp.id)) seleccion.set(emp.id, new Set());
-        const selSet = seleccion.get(emp.id);
-
+        const done = estaMigrada(emp.id);
         const slide = document.createElement('div');
         slide.className = 'slide';
         slide.innerHTML = `
           <div class="slide-header">
-            <div class="title-row">
-              <h2 class="emp-title">${escapeHtml(emp.nombre)}</h2>
-            </div>
+            <h2 class="emp-title">${escapeHtml(emp.nombre)}</h2>
+            <div class="badge-mig ${done ? 'done' : ''}">${done ? '✓ Migrada a carpeta' : 'Pendiente de migrar'} (${emp.archivos.length} archivos)</div>
             <div class="top-actions">
-              <button data-add="${emp.id}">${ICON_PLUS}<span>Archivos</span></button>
-              <button class="btn-del" data-del-emp="${emp.id}">${ICON_TRASH}<span>Quitar</span></button>
-              <button class="btn-share" data-share="${emp.id}">${ICON_SHARE}<span>Compartir</span></button>
+              <button class="${done ? 'done' : ''}" data-mig="${emp.id}">${done ? 'Re-migrar esta empresa' : 'Migrar esta empresa'}</button>
             </div>
           </div>
           <div class="media-wrap">
-            <div class="media-grid" data-emp-grid="${emp.id}">
-              ${emp.archivos.map((a) => {
-                const checked = selSet.has(a.id) ? 'checked' : '';
-                const media = a.tipo === 'video'
-                  ? `<video src="${a.url}" muted playsinline preload="metadata"></video>`
-                  : `<img src="${a.url}" loading="lazy" alt="" />`;
-                return `
-                  <label class="media-item ${checked ? 'selected' : ''}">
-                    <input type="checkbox" data-emp="${emp.id}" data-arc="${a.id}" ${checked} />
-                    <button type="button" class="del-media" data-del-arc="${a.id}" data-emp="${emp.id}" title="Quitar archivo">×</button>
-                    ${media}
-                    <span class="tag">${a.etiqueta}</span>
-                  </label>
-                `;
-              }).join('')}
+            <div class="media-grid">
+              ${emp.archivos.map((a) => `
+                <div class="media-item">
+                  ${a.tipo === 'video'
+                    ? `<video src="${a.url}" muted playsinline preload="none"></video>`
+                    : `<img src="${a.url}" loading="lazy" alt="" />`}
+                  <span class="tag">${a.etiqueta}</span>
+                </div>
+              `).join('')}
             </div>
           </div>
         `;
         cont.appendChild(slide);
       }
 
-      cont.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
-        cb.onchange = () => {
-          const set = seleccion.get(cb.dataset.emp);
-          if (cb.checked) set.add(cb.dataset.arc);
-          else set.delete(cb.dataset.arc);
-          render();
-        };
+      cont.querySelectorAll('[data-mig]').forEach((btn) => {
+        btn.onclick = () => migrarEmpresa(btn.dataset.mig, btn);
       });
 
-      cont.querySelectorAll('[data-add]').forEach((btn) => {
-        btn.onclick = () => {
-          empresaDestinoUpload = btn.dataset.add;
-          $('inputAgregarArchivos').click();
-        };
-      });
-
-      cont.querySelectorAll('[data-del-arc]').forEach((btn) => {
-        btn.onclick = async (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          if (!confirm('¿Quitar este archivo?')) return;
-          const { error } = await supabase.from('archivos').delete().eq('id', btn.dataset.delArc);
-          if (error) return alert('Error: ' + error.message);
-          seleccion.get(btn.dataset.emp)?.delete(btn.dataset.delArc);
-          await cargarDatos();
-        };
-      });
-
-      cont.querySelectorAll('[data-del-emp]').forEach((btn) => {
-        btn.onclick = async () => {
-          const emp = empresasCache.find((x) => x.id === btn.dataset.delEmp);
-          if (!emp || !confirm(`¿Quitar la publicidad "${emp.nombre}"?`)) return;
-          const { error } = await supabase.from('empresas').delete().eq('id', emp.id);
-          if (error) return alert('Error: ' + error.message);
-          seleccion.delete(emp.id);
-          await cargarDatos();
-        };
-      });
-
-      cont.querySelectorAll('[data-share]').forEach((btn) => {
-        btn.onclick = () => compartirEmpresa(btn.dataset.share, btn);
-      });
-
-      // Restaurar posiciones sin animación
-      cont.querySelectorAll('.media-grid').forEach((g) => {
-        const st = gridScroll.get(g.dataset.empGrid);
-        if (st) g.scrollTop = st;
-      });
-
-      const slider = $('listaEmpresas');
-      if (slider.children.length) {
-        slider.scrollTo({ left: indiceActual * slider.clientWidth, behavior: 'instant' });
-      }
-    }
-
-    async function compartirEmpresa(empId, btn) {
-      const emp = empresasCache.find((x) => x.id === empId);
-      const selIds = seleccion.get(empId) || new Set();
-      const elegidos = emp.archivos.filter((a) => selIds.has(a.id));
-      if (!elegidos.length) return alert('Tildá al menos una foto o video.');
-
-      btn.disabled = true;
-      setStatus(`Preparando "${emp.nombre}"...`);
-      try {
-        if (emp.copy && navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(emp.copy).catch(() => {});
-        }
-
-        const files = [];
-        for (let i = 0; i < elegidos.length; i++) {
-          const a = elegidos[i];
-          const res = await fetch(a.url);
-          const blob = await res.blob();
-          const ext = (blob.type.split('/')[1] || (a.tipo === 'video' ? 'mp4' : 'jpg')).split(';')[0];
-          files.push(new File([blob], `${emp.nombre.replace(/\W+/g, '_')}_${i + 1}.${ext}`, { type: blob.type }));
-        }
-
-        if (navigator.canShare && navigator.canShare({ files })) {
-          await navigator.share({ files });
-          setStatus(`Listo: "${emp.nombre}" compartido.`);
-        } else {
-          alert('Tu navegador no soporta compartir archivos con Web Share API.');
-        }
-      } catch (e) {
-        if (e.name !== 'AbortError') alert('Error al compartir: ' + e.message);
-      } finally {
-        btn.disabled = false;
+      if (cont.children.length) {
+        cont.scrollTo({ left: indiceActual * cont.clientWidth, behavior: 'instant' });
       }
     }
 
@@ -867,7 +410,28 @@
       return String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    cargarDatos();
+    async function init() {
+      setStatus('Cargando empresas desde Supabase...');
+      const saved = await leerHandleDeIdb().catch(() => null);
+      if (saved && (await asegurarPermiso(saved, 'read'))) {
+        rootDirHandle = saved;
+        catalogo = await leerCatalogo();
+      }
+      const [{ data: emps, error: e1 }, { data: archs, error: e2 }] = await Promise.all([
+        supabase.from('empresas').select('*').order('id', { ascending: true }),
+        supabase.from('archivos').select('*').order('created_at', { ascending: true })
+      ]);
+      if (e1 || e2) return setStatus('Error leyendo Supabase.');
+      const porEmp = new Map();
+      for (const a of archs || []) {
+        if (!porEmp.has(a.empresa_id)) porEmp.set(a.empresa_id, []);
+        porEmp.get(a.empresa_id).push(a);
+      }
+      empresasSupa = (emps || []).map((e) => ({ ...e, archivos: porEmp.get(e.id) || [] }));
+      render();
+    }
+
+    init();
   </script>
 </body>
 </html>
